@@ -133,6 +133,35 @@ class BaseLoader:
 
         return dataframe
 
+    def debug_record(self, record: dict) -> None:
+        """
+        Logs the contents and lengths of a record that caused a database insertion error,
+        flagging the fields longer than their MAX_LENGTHS limit.
+
+        Args:
+            record (dict): Database-ready record.
+        """
+        for field, value in record.items():
+
+            if value is not None:
+
+                length = len(str(value))
+                limit = self.MAX_LENGTHS.get(field)
+
+                LOGGER.error(
+                    "%s -> value=%r length=%s limit=%s",
+                    field,
+                    value,
+                    length,
+                    limit,
+                )
+
+                if limit and length > limit:
+                    LOGGER.error(
+                        "!!! FIELD EXCEEDS LIMIT: %s",
+                        field,
+                    )
+
     def validate_lengths(self, dataframe: pd.DataFrame) -> None:
         """
         Checks that no value exceeds the maximum length of its field (MAX_LENGTHS).

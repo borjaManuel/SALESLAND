@@ -1,13 +1,10 @@
-import pandas as pd
-from database.connection import Database
-from loaders.base_loader import BaseLoader
+from loaders.manual_table_loader import ManualTableLoader
 from logger.logger import Logger
-from sqlalchemy import text
 
 LOGGER = Logger.get_logger(__name__)
 
 
-class IndicadorImpuestoLoader(BaseLoader):
+class IndicadorImpuestoLoader(ManualTableLoader):
     """
     Loader responsible for importing tax indicator data
     into the indicador_impuesto PostgreSQL table.
@@ -15,6 +12,18 @@ class IndicadorImpuestoLoader(BaseLoader):
     The loader transforms the Excel column names into the database
     column names and performs an upsert based on the PEP value.
     """
+
+    # Nombre en los mensajes y del Excel (INDICADOR_IMPUESTO.xlsx)
+    LABEL = "INDICADOR_IMPUESTO"
+    # Columnas del Excel -> columnas de la tabla
+    COLUMN_MAP = {
+        "PEP": "pep",
+        "LITERAL": "literal",
+        "FINANCIERO": "financiero",
+    }
+
+    # Valores permitidos de FINANCIERO
+    FINANCIAL_VALUES = {"SI", "NO"}
 
     # Tabla destino del upsert (upsert_sql de BaseLoader)
     TABLE_NAME = "indicador_impuesto"
@@ -34,67 +43,7 @@ class IndicadorImpuestoLoader(BaseLoader):
         "financiero": 2,
     }
 
-    def __init__(self, database: Database):
-        self.database = database
-
-    def load(self, dataframe: pd.DataFrame):
-        """
-        Loads tax indicator data into PostgreSQL.
-
-        The input Excel data is expected to contain the following columns:
-
-            - PEP
-            - LITERAL
-            - FINANCIERO
-
-        These columns are mapped to:
-
-            - pep
-            - literal
-            - financiero
-
-        Args:
-            dataframe: DataFrame containing the Excel data.
-
-        Raises:
-            ValueError: If the required columns are missing or invalid data
-                is found.
-            Exception: If the database insertion fails.
-        """
-
-        LOGGER.info(
-            "Preparing INDICADOR_IMPUESTO insertion. Records: %s",
-            len(dataframe),
-        )
-
-        dataframe = self.transform(dataframe)
-
-        self.validate(dataframe)
-
-        # Convert NaN / NaT to None real para PostgreSQL
-        dataframe = self.nulls_to_none(dataframe)
-
-        records = dataframe.to_dict(orient="records")
-
-        sql = self.upsert_sql()
-
-        with self.database.engine.begin() as connection:
-
-            try:
-                connection.execute(text(sql), records)
-
-            except Exception as e:
-
-                LOGGER.error("Error inserting INDICADOR_IMPUESTO data in batch")
-
-                if records:
-                    self.debug_record(records[0])
-
-                raise e
-
-        LOGGER.info("INDICADOR_IMPUESTO insertion completed successfully")
-
-    def transform(self, dataframe: pd.DataFrame) -> pd.DataFrame:
+    def transform(self, dataframe):
         """
         Transforms Excel column names into database column names.
 
@@ -104,64 +53,15 @@ class IndicadorImpuestoLoader(BaseLoader):
         Returns:
             Transformed DataFrame.
         """
+        # Normalize Excel column names (leading/trailing and non-breaking spaces)
+        dataframe = self.normalize_column_names(dataframe)
 
-        dataframe = dataframe.copy()
-
-        # Normalize Excel column names.
-        # This handles leading/trailing spaces and non-breaking spaces.
-        dataframe.columns = (
-            dataframe.columns.astype(str)
-            .str.replace("\u00a0", " ", regex=False)
-            .str.strip()
-        )
-
-        required_columns = [
-            "PEP",
-            "LITERAL",
-            "FINANCIERO",
-        ]
-
-        missing_columns = [
-            column for column in required_columns if column not in dataframe.columns
-        ]
-
-        if missing_columns:
-            LOGGER.error(
-                "Columns received from Excel: %s",
-                list(dataframe.columns),
-            )
-
-            raise ValueError(
-                "Missing required columns in INDICADOR_IMPUESTO.xlsx: "
-                + ", ".join(missing_columns)
-            )
-
-        dataframe = dataframe[
-            [
-                "PEP",
-                "LITERAL",
-                "FINANCIERO",
-            ]
-        ].copy()
-
-        dataframe = dataframe.rename(
-            columns={
-                "PEP": "pep",
-                "LITERAL": "literal",
-                "FINANCIERO": "financiero",
-            }
-        )
+        dataframe = self.select_columns(dataframe)
 
         # PEP must remain a string because it can contain leading zeros.
-        dataframe["pep"] = dataframe["pep"].astype(str).str.strip()
+        return self.strip_text(dataframe, ["pep", "literal", "financiero"])
 
-        dataframe["literal"] = dataframe["literal"].astype(str).str.strip()
-
-        dataframe["financiero"] = dataframe["financiero"].astype(str).str.strip()
-
-        return dataframe
-
-    def validate(self, dataframe: pd.DataFrame):
+    def validate(self, dataframe):
         """
         Validates the transformed INDICADOR_IMPUESTO data.
 
@@ -171,69 +71,18 @@ class IndicadorImpuestoLoader(BaseLoader):
         Raises:
             ValueError: If invalid data is detected.
         """
+        self.require_records(dataframe)
 
-        if dataframe.empty:
-            raise ValueError("INDICADOR_IMPUESTO.xlsx does not contain any records")
-
-        # Validate PEP
-        invalid_pep = dataframe[
-            dataframe["pep"].isna() | (dataframe["pep"].astype(str).str.strip() == "")
-        ]
-
-        if not invalid_pep.empty:
-            LOGGER.error(
-                "Empty pep values found: %s",
-                invalid_pep.to_dict(),
-            )
-
-            raise ValueError("pep cannot be empty")
-
-        # Validate LITERAL
-        invalid_literals = dataframe[
-            dataframe["literal"].isna()
-            | (dataframe["literal"].astype(str).str.strip() == "")
-        ]
-
-        if not invalid_literals.empty:
-            LOGGER.error(
-                "Empty literal values found: %s",
-                invalid_literals.to_dict(),
-            )
-
-            raise ValueError("literal cannot be empty")
-
-        # Validate FINANCIERO
-        invalid_financiero = dataframe[
-            dataframe["financiero"].isna()
-            | (dataframe["financiero"].astype(str).str.strip() == "")
-        ]
-
-        if not invalid_financiero.empty:
-            LOGGER.error(
-                "Empty financiero values found: %s",
-                invalid_financiero.to_dict(),
-            )
-
-            raise ValueError("financiero cannot be empty")
+        self.require_values(dataframe, ["pep", "literal", "financiero"])
 
         # Validate maximum lengths
         self.validate_lengths(dataframe)
 
         # Validate duplicate PEP values in the Excel file.
-        duplicates = dataframe[dataframe["pep"].duplicated(keep=False)]
-
-        if not duplicates.empty:
-            LOGGER.error(
-                "Duplicate pep values found: %s",
-                duplicates[["pep"]].to_dict(),
-            )
-
-            raise ValueError("pep contains duplicate values")
+        self.require_unique(dataframe, "pep")
 
         # Validate allowed FINANCIERO values.
-        allowed_values = {"SI", "NO"}
-
-        invalid_values = dataframe[~dataframe["financiero"].isin(allowed_values)]
+        invalid_values = dataframe[~dataframe["financiero"].isin(self.FINANCIAL_VALUES)]
 
         if not invalid_values.empty:
             LOGGER.error(
@@ -242,39 +91,3 @@ class IndicadorImpuestoLoader(BaseLoader):
             )
 
             raise ValueError("financiero must contain SI or NO")
-
-    def debug_record(self, record):
-        """
-        Logs the contents and lengths of a record that caused
-        a database insertion error.
-
-        Args:
-            record: Database-ready record.
-        """
-
-        limits = {
-            "pep": 10,
-            "literal": 100,
-            "financiero": 2,
-        }
-
-        for field, value in record.items():
-
-            if value is not None:
-
-                length = len(str(value))
-                limit = limits.get(field)
-
-                LOGGER.error(
-                    "%s -> value=%r length=%s limit=%s",
-                    field,
-                    value,
-                    length,
-                    limit,
-                )
-
-                if limit and length > limit:
-                    LOGGER.error(
-                        "!!! FIELD EXCEEDS LIMIT: %s",
-                        field,
-                    )

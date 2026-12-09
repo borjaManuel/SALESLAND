@@ -112,23 +112,8 @@ class Kna1Loader(BaseLoader):
 
                 LOGGER.error("Error inserting KNA1 data in batch")
 
-                self.debug_record_lengths(records[0])
+                self.debug_record(records[0])
 
                 raise e
 
         LOGGER.info("KNA1 insertion completed successfully")
-
-    def debug_record_lengths(self, record):
-        limits = self.MAX_LENGTHS
-
-        for field, value in record.items():
-            if value is not None:
-                length = len(str(value))
-                limit = limits.get(field)
-
-                LOGGER.error(
-                    "%s -> value=%r length=%s limit=%s", field, value, length, limit
-                )
-
-                if limit and length > limit:
-                    LOGGER.error("!!! FIELD EXCEEDS LIMIT: %s", field)

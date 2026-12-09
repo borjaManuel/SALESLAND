@@ -1,13 +1,11 @@
 import pandas as pd
-from database.connection import Database
-from loaders.base_loader import BaseLoader
+from loaders.manual_table_loader import ManualTableLoader
 from logger.logger import Logger
-from sqlalchemy import text
 
 LOGGER = Logger.get_logger(__name__)
 
 
-class EmitidasIbanVTOFactoringLoader(BaseLoader):
+class EmitidasIbanVTOFactoringLoader(ManualTableLoader):
     """
     Loader responsible for importing issued invoice IBAN and factoring data
     into the emitidas_iban_vto_factoring PostgreSQL table.
@@ -15,6 +13,17 @@ class EmitidasIbanVTOFactoringLoader(BaseLoader):
     The loader transforms the Excel column names into the database column
     names and performs an upsert based on the customer code.
     """
+
+    # Nombre en los mensajes y del Excel (EMITIDAS_IBAN_VTO_FACTORING.xlsx)
+    LABEL = "EMITIDAS_IBAN_VTO_FACTORING"
+    # Columnas del Excel -> columnas de la tabla
+    COLUMN_MAP = {
+        "CODIGO": "codigo",
+        "CLIENTE": "cliente",
+        "VENCIMIENTO": "vencimiento",
+        "IBAN": "iban",
+        "FACTORING": "factoring",
+    }
 
     # Tabla destino del upsert (upsert_sql de BaseLoader)
     TABLE_NAME = "emitidas_iban_vto_factoring"
@@ -36,73 +45,7 @@ class EmitidasIbanVTOFactoringLoader(BaseLoader):
         "iban": 34,
     }
 
-    def __init__(self, database: Database):
-        self.database = database
-
-    def load(self, dataframe: pd.DataFrame):
-        """
-        Loads issued invoice IBAN and factoring data into PostgreSQL.
-
-        The input Excel data is expected to contain the following columns:
-
-            - CODIGO
-            - CLIENTE
-            - VENCIMIENTO
-            - IBAN
-            - FACTORING
-
-        These columns are mapped to:
-
-            - codigo
-            - cliente
-            - vencimiento
-            - iban
-            - factoring
-
-        Args:
-            dataframe: DataFrame containing the Excel data.
-
-        Raises:
-            ValueError: If the required columns are missing or invalid data
-                is found.
-            Exception: If the database insertion fails.
-        """
-
-        LOGGER.info(
-            "Preparing EMITIDAS_IBAN_VTO_FACTORING insertion. Records: %s",
-            len(dataframe),
-        )
-
-        dataframe = self.transform(dataframe)
-
-        self.validate(dataframe)
-
-        # Convert NaN / NaT to None real para PostgreSQL
-        dataframe = self.nulls_to_none(dataframe)
-
-        records = dataframe.to_dict(orient="records")
-
-        sql = self.upsert_sql()
-
-        with self.database.engine.begin() as connection:
-
-            try:
-                connection.execute(text(sql), records)
-
-            except Exception as e:
-
-                LOGGER.error(
-                    "Error inserting EMITIDAS_IBAN_VTO_FACTORING data in batch"
-                )
-
-                if records:
-                    self.debug_record(records[0])
-
-                raise e
-
-        LOGGER.info("EMITIDAS_IBAN_VTO_FACTORING insertion completed successfully")
-
-    def transform(self, dataframe: pd.DataFrame) -> pd.DataFrame:
+    def transform(self, dataframe):
         """
         Transforms Excel column names into database column names.
 
@@ -112,40 +55,12 @@ class EmitidasIbanVTOFactoringLoader(BaseLoader):
         Returns:
             Transformed DataFrame.
         """
-
+        # Nombres de columna sin espacios de no separación ni espacios en los extremos
         dataframe.columns = dataframe.columns.str.replace(
-            "\u00a0", " ", regex=False
+            " ", " ", regex=False
         ).str.strip()
 
-        required_columns = [
-            "CODIGO",
-            "CLIENTE",
-            "VENCIMIENTO",
-            "IBAN",
-            "FACTORING",
-        ]
-
-        missing_columns = [
-            column for column in required_columns if column not in dataframe.columns
-        ]
-
-        if missing_columns:
-            raise ValueError(
-                "Missing required columns in EMITIDAS_IBAN_VTO_FACTORING.xlsx: "
-                + ", ".join(missing_columns)
-            )
-
-        dataframe = dataframe[required_columns].copy()
-
-        dataframe = dataframe.rename(
-            columns={
-                "CODIGO": "codigo",
-                "CLIENTE": "cliente",
-                "VENCIMIENTO": "vencimiento",
-                "IBAN": "iban",
-                "FACTORING": "factoring",
-            }
-        )
+        dataframe = self.select_columns(dataframe)
 
         # Normalizamos espacios y valores vacíos
         for column in ["cliente", "vencimiento", "iban", "factoring"]:
@@ -155,7 +70,7 @@ class EmitidasIbanVTOFactoringLoader(BaseLoader):
 
         return dataframe
 
-    def validate(self, dataframe: pd.DataFrame):
+    def validate(self, dataframe):
         """
         Validates the transformed EMITIDAS_IBAN_VTO_FACTORING data.
 
@@ -165,33 +80,10 @@ class EmitidasIbanVTOFactoringLoader(BaseLoader):
         Raises:
             ValueError: If invalid data is detected.
         """
+        self.require_records(dataframe)
 
-        if dataframe.empty:
-            raise ValueError(
-                "EMITIDAS_IBAN_VTO_FACTORING.xlsx does not contain any records"
-            )
-
-        # Validar códigos
-        invalid_codes = dataframe[dataframe["codigo"].isna()]
-
-        if not invalid_codes.empty:
-            LOGGER.error(
-                "Empty codigo values found: %s",
-                invalid_codes.to_dict(),
-            )
-
-            raise ValueError("codigo cannot be empty")
-
-        # Validar clientes
-        invalid_clients = dataframe[dataframe["cliente"].isna()]
-
-        if not invalid_clients.empty:
-            LOGGER.error(
-                "Empty cliente values found: %s",
-                invalid_clients.to_dict(),
-            )
-
-            raise ValueError("cliente cannot be empty")
+        # Validar códigos y clientes: solo valores ausentes (el texto ya viene normalizado)
+        self.require_values(dataframe, ["codigo", "cliente"], blank_is_empty=False)
 
         # Validar códigos duplicados
         duplicated_codes = dataframe[dataframe["codigo"].duplicated(keep=False)]
@@ -206,39 +98,3 @@ class EmitidasIbanVTOFactoringLoader(BaseLoader):
 
         # Validar longitudes máximas
         self.validate_lengths(dataframe)
-
-    def debug_record(self, record):
-        """
-        Logs the contents and lengths of a record that caused
-        a database insertion error.
-
-        Args:
-            record: Database-ready record.
-        """
-
-        limits = {
-            "cliente": 150,
-            "vencimiento": 50,
-            "iban": 34,
-        }
-
-        for field, value in record.items():
-
-            if value is not None:
-
-                length = len(str(value))
-                limit = limits.get(field)
-
-                LOGGER.error(
-                    "%s -> value=%r length=%s limit=%s",
-                    field,
-                    value,
-                    length,
-                    limit,
-                )
-
-                if limit and length > limit:
-                    LOGGER.error(
-                        "!!! FIELD EXCEEDS LIMIT: %s",
-                        field,
-                    )

@@ -1,13 +1,7 @@
-import pandas as pd
-from database.connection import Database
-from loaders.base_loader import BaseLoader
-from logger.logger import Logger
-from sqlalchemy import text
-
-LOGGER = Logger.get_logger(__name__)
+from loaders.manual_table_loader import ManualTableLoader
 
 
-class ContrapartidaClientesLoader(BaseLoader):
+class ContrapartidaClientesLoader(ManualTableLoader):
     """
     Loader responsible for importing customer invoice counterpart data
     into the contrapartida_clientes PostgreSQL table.
@@ -15,6 +9,14 @@ class ContrapartidaClientesLoader(BaseLoader):
     The loader transforms the Excel column names into the database column
     names and performs an upsert based on the invoice class.
     """
+
+    # Nombre en los mensajes y del Excel (CONTRAPARTIDA_CLIENTES.xlsx)
+    LABEL = "CONTRAPARTIDA_CLIENTES"
+    # Columnas del Excel -> columnas de la tabla
+    COLUMN_MAP = {
+        "CLASE DE FACTURA": "clase_factura",
+        "CUENTA CONTABLE": "cuenta_contable",
+    }
 
     # Tabla destino del upsert (upsert_sql de BaseLoader)
     TABLE_NAME = "contrapartida_clientes"
@@ -32,65 +34,7 @@ class ContrapartidaClientesLoader(BaseLoader):
         "cuenta_contable": 20,
     }
 
-    def __init__(self, database: Database):
-        self.database = database
-
-    def load(self, dataframe: pd.DataFrame):
-        """
-        Loads customer invoice counterpart data into PostgreSQL.
-
-        The input Excel data is expected to contain the following columns:
-
-            - CLASE DE FACTURA
-            - CUENTA CONTABLE
-
-        These columns are mapped to:
-
-            - clase_factura
-            - cuenta_contable
-
-        Args:
-            dataframe: DataFrame containing the Excel data.
-
-        Raises:
-            ValueError: If the required columns are missing or invalid data
-                is found.
-            Exception: If the database insertion fails.
-        """
-
-        LOGGER.info(
-            "Preparing CONTRAPARTIDA_CLIENTES insertion. Records: %s",
-            len(dataframe),
-        )
-
-        dataframe = self.transform(dataframe)
-
-        self.validate(dataframe)
-
-        # Convert NaN / NaT to None real para PostgreSQL
-        dataframe = self.nulls_to_none(dataframe)
-
-        records = dataframe.to_dict(orient="records")
-
-        sql = self.upsert_sql()
-
-        with self.database.engine.begin() as connection:
-
-            try:
-                connection.execute(text(sql), records)
-
-            except Exception as e:
-
-                LOGGER.error("Error inserting CONTRAPARTIDA_CLIENTES data in batch")
-
-                if records:
-                    self.debug_record(records[0])
-
-                raise e
-
-        LOGGER.info("CONTRAPARTIDA_CLIENTES insertion completed successfully")
-
-    def transform(self, dataframe: pd.DataFrame) -> pd.DataFrame:
+    def transform(self, dataframe):
         """
         Transforms Excel column names into database column names.
 
@@ -100,46 +44,12 @@ class ContrapartidaClientesLoader(BaseLoader):
         Returns:
             Transformed DataFrame.
         """
-
-        required_columns = [
-            "CLASE DE FACTURA",
-            "CUENTA CONTABLE",
-        ]
-
-        missing_columns = [
-            column for column in required_columns if column not in dataframe.columns
-        ]
-
-        if missing_columns:
-            raise ValueError(
-                "Missing required columns in CONTRAPARTIDA_CLIENTES.xlsx: "
-                + ", ".join(missing_columns)
-            )
-
-        dataframe = dataframe[
-            [
-                "CLASE DE FACTURA",
-                "CUENTA CONTABLE",
-            ]
-        ].copy()
-
-        dataframe = dataframe.rename(
-            columns={
-                "CLASE DE FACTURA": "clase_factura",
-                "CUENTA CONTABLE": "cuenta_contable",
-            }
-        )
+        dataframe = self.select_columns(dataframe)
 
         # Normalizamos espacios y valores vacíos
-        dataframe["clase_factura"] = dataframe["clase_factura"].astype(str).str.strip()
+        return self.strip_text(dataframe, ["clase_factura", "cuenta_contable"])
 
-        dataframe["cuenta_contable"] = (
-            dataframe["cuenta_contable"].astype(str).str.strip()
-        )
-
-        return dataframe
-
-    def validate(self, dataframe: pd.DataFrame):
+    def validate(self, dataframe):
         """
         Validates the transformed CONTRAPARTIDA_CLIENTES data.
 
@@ -149,71 +59,10 @@ class ContrapartidaClientesLoader(BaseLoader):
         Raises:
             ValueError: If invalid data is detected.
         """
-
-        if dataframe.empty:
-            raise ValueError("CONTRAPARTIDA_CLIENTES.xlsx does not contain any records")
+        self.require_records(dataframe)
 
         # Validar valores vacíos
-        invalid_classes = dataframe[
-            dataframe["clase_factura"].isna()
-            | (dataframe["clase_factura"].astype(str).str.strip() == "")
-        ]
-
-        if not invalid_classes.empty:
-            LOGGER.error(
-                "Empty clase_factura values found: %s",
-                invalid_classes.to_dict(),
-            )
-
-            raise ValueError("clase_factura cannot be empty")
-
-        invalid_accounts = dataframe[
-            dataframe["cuenta_contable"].isna()
-            | (dataframe["cuenta_contable"].astype(str).str.strip() == "")
-        ]
-
-        if not invalid_accounts.empty:
-            LOGGER.error(
-                "Empty cuenta_contable values found: %s",
-                invalid_accounts.to_dict(),
-            )
-
-            raise ValueError("cuenta_contable cannot be empty")
+        self.require_values(dataframe, ["clase_factura", "cuenta_contable"])
 
         # Validar longitudes máximas
         self.validate_lengths(dataframe)
-
-    def debug_record(self, record):
-        """
-        Logs the contents and lengths of a record that caused
-        a database insertion error.
-
-        Args:
-            record: Database-ready record.
-        """
-
-        limits = {
-            "clase_factura": 50,
-            "cuenta_contable": 20,
-        }
-
-        for field, value in record.items():
-
-            if value is not None:
-
-                length = len(str(value))
-                limit = limits.get(field)
-
-                LOGGER.error(
-                    "%s -> value=%r length=%s limit=%s",
-                    field,
-                    value,
-                    length,
-                    limit,
-                )
-
-                if limit and length > limit:
-                    LOGGER.error(
-                        "!!! FIELD EXCEEDS LIMIT: %s",
-                        field,
-                    )
