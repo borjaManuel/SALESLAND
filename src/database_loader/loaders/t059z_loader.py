@@ -26,7 +26,7 @@ class T059zLoader(BaseLoader):
 
         dataframe = self.transform(dataframe, T059Z_MAPPING)
 
-        dataframe = dataframe.astype(object).where(pd.notnull(dataframe), None)
+        dataframe = self.nulls_to_none(dataframe)
         dataframe["wt_wtreci"] = dataframe["wt_wtreci"].apply(self.normalize_decimal)
 
         self.validate_lengths(dataframe)

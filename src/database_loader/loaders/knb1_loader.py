@@ -29,6 +29,11 @@ class Knb1Loader(BaseLoader):
         "loevm": 1,
     }
 
+    # Columnas de fecha (transform_dates de BaseLoader)
+    DATE_COLUMNS = ("erdat",)
+    # Fechas día/mes/año
+    DATE_DAYFIRST = True
+
     def __init__(self, database: Database):
         self.database = database
 
@@ -41,7 +46,7 @@ class Knb1Loader(BaseLoader):
         dataframe = self.transform_dates(dataframe)
 
         # Convert NaN / NaT to None for PostgreSQL
-        dataframe = dataframe.astype(object).where(pd.notnull(dataframe), None)
+        dataframe = self.nulls_to_none(dataframe)
 
         self.validate_lengths(dataframe)
 
@@ -86,21 +91,3 @@ class Knb1Loader(BaseLoader):
             connection.execute(text(sql), records)
 
         LOGGER.info("KNB1 insertion completed successfully")
-
-    def transform_dates(self, dataframe: pd.DataFrame) -> pd.DataFrame:
-        """
-        Converts KNB1 date fields to datetime.
-        """
-
-        dataframe["erdat"] = pd.to_datetime(
-            dataframe["erdat"],
-            errors="coerce",
-            dayfirst=True,
-        )
-
-        dataframe["erdat"] = dataframe["erdat"].where(
-            dataframe["erdat"].notna(),
-            None,
-        )
-
-        return dataframe

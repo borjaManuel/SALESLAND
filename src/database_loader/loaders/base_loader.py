@@ -17,6 +17,15 @@ class BaseLoader:
     # Longitud máxima de cada campo: cada loader define la suya
     MAX_LENGTHS: dict[str, int] = {}
 
+    # Columnas de fecha que convierte transform_dates (vacío = el loader no tiene fechas)
+    DATE_COLUMNS: tuple[str, ...] = ()
+
+    # True: las fechas se leen como día/mes/año
+    DATE_DAYFIRST = False
+
+    # True: se guarda solo la fecha (sin hora)
+    DATES_AS_DATE = False
+
     def transform(self, dataframe: pd.DataFrame, mapping: dict) -> pd.DataFrame:
         """
         Transforms a DataFrame according to the provided field mapping.
@@ -37,6 +46,55 @@ class BaseLoader:
         dataframe = dataframe[list(mapping.values())]
 
         return dataframe[list(mapping.values())]
+
+    def nulls_to_none(self, dataframe: pd.DataFrame) -> pd.DataFrame:
+        """
+        Replaces every empty value (NaN, NaT, None) with None, as the database driver expects.
+
+        Args:
+            dataframe (pd.DataFrame): DataFrame to convert.
+
+        Returns:
+            pd.DataFrame: Object DataFrame where empty values are None.
+        """
+        return dataframe.astype(object).where(pd.notnull(dataframe), None)
+
+    def transform_dates(self, dataframe: pd.DataFrame) -> pd.DataFrame:
+        """
+        Converts the DATE_COLUMNS to dates; values that are not valid dates become empty.
+
+        - DATES_AS_DATE = False: datetime values (DATE_DAYFIRST for day/month/year text).
+        - DATES_AS_DATE = True: date values without time, and every empty value of the
+          DataFrame is turned into None.
+
+        Args:
+            dataframe (pd.DataFrame): Transformed DataFrame.
+
+        Returns:
+            pd.DataFrame: DataFrame with the date columns converted.
+        """
+        if self.DATES_AS_DATE:
+            for column in self.DATE_COLUMNS:
+                dataframe[column] = pd.to_datetime(
+                    dataframe[column],
+                    errors="coerce",
+                ).dt.date
+
+            return self.nulls_to_none(dataframe)
+
+        for column in self.DATE_COLUMNS:
+            dataframe[column] = pd.to_datetime(
+                dataframe[column],
+                errors="coerce",
+                dayfirst=self.DATE_DAYFIRST,
+            )
+
+            dataframe[column] = dataframe[column].where(
+                dataframe[column].notna(),
+                None,
+            )
+
+        return dataframe
 
     def validate_lengths(self, dataframe: pd.DataFrame) -> None:
         """

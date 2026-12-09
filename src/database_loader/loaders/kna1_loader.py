@@ -1,4 +1,3 @@
-import pandas as pd
 from config.database import DB_SCHEMA
 from database.connection import Database
 from loaders.base_loader import BaseLoader
@@ -41,6 +40,9 @@ class Kna1Loader(BaseLoader):
         "stcd5": 16,
     }
 
+    # Columnas de fecha (transform_dates de BaseLoader)
+    DATE_COLUMNS = ("erdat",)
+
     def __init__(self, database: Database):
         self.database = database
 
@@ -64,7 +66,7 @@ class Kna1Loader(BaseLoader):
         dataframe = self.transform_dates(dataframe)
 
         # Convertir NaN / NaT a None real para PostgreSQL
-        dataframe = dataframe.astype(object).where(pd.notnull(dataframe), None)
+        dataframe = self.nulls_to_none(dataframe)
         records = dataframe.to_dict(orient="records")
 
         self.validate_lengths(dataframe)
@@ -155,14 +157,6 @@ class Kna1Loader(BaseLoader):
                 raise e
 
         LOGGER.info("KNA1 insertion completed successfully")
-
-    def transform_dates(self, dataframe: pd.DataFrame) -> pd.DataFrame:
-
-        dataframe["erdat"] = pd.to_datetime(dataframe["erdat"], errors="coerce")
-
-        dataframe["erdat"] = dataframe["erdat"].where(dataframe["erdat"].notna(), None)
-
-        return dataframe
 
     def debug_record_lengths(self, record):
         limits = self.MAX_LENGTHS

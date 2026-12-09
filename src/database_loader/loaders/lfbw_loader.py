@@ -36,7 +36,7 @@ class LfbwLoader(BaseLoader):
 
         dataframe = self.transform(dataframe, LFBW_MAPPING)
 
-        dataframe = dataframe.astype(object).where(pd.notnull(dataframe), None)
+        dataframe = self.nulls_to_none(dataframe)
 
         self.validate_lengths(dataframe)
 

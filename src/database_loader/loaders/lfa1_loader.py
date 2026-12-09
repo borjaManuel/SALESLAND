@@ -30,6 +30,9 @@ class Lfa1Loader(BaseLoader):
         "stceg": 20,
     }
 
+    # Columnas de fecha (transform_dates de BaseLoader)
+    DATE_COLUMNS = ("erdat",)
+
     def __init__(self, database: Database):
         self.database = database
 
@@ -38,7 +41,7 @@ class Lfa1Loader(BaseLoader):
         dataframe = self.transform(dataframe, LFA1_MAPPING)
         dataframe = self.transform_dates(dataframe)
 
-        dataframe = dataframe.astype(object).where(pd.notnull(dataframe), None)
+        dataframe = self.nulls_to_none(dataframe)
 
         self.validate_lengths(dataframe)
 
@@ -96,17 +99,3 @@ class Lfa1Loader(BaseLoader):
             connection.execute(text(sql), records)
 
         LOGGER.info("LFA1 insertion completed successfully")
-
-    def transform_dates(self, dataframe: pd.DataFrame) -> pd.DataFrame:
-
-        dataframe["erdat"] = pd.to_datetime(
-            dataframe["erdat"],
-            errors="coerce",
-        )
-
-        dataframe["erdat"] = dataframe["erdat"].where(
-            dataframe["erdat"].notna(),
-            None,
-        )
-
-        return dataframe

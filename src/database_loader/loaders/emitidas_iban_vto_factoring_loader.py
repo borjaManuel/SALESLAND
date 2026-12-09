@@ -66,10 +66,7 @@ class EmitidasIbanVTOFactoringLoader(BaseLoader):
         self.validate(dataframe)
 
         # Convert NaN / NaT to None real para PostgreSQL
-        dataframe = dataframe.astype(object).where(
-            pd.notnull(dataframe),
-            None,
-        )
+        dataframe = self.nulls_to_none(dataframe)
 
         records = dataframe.to_dict(orient="records")
 

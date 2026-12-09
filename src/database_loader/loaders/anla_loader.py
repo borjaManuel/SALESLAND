@@ -1,4 +1,3 @@
-import pandas as pd
 from config.database import DB_SCHEMA
 from database.connection import Database
 from loaders.base_loader import BaseLoader
@@ -23,6 +22,9 @@ class AnlaLoader(BaseLoader):
         "txt50": 50,
     }
 
+    # Columnas de fecha (transform_dates de BaseLoader)
+    DATE_COLUMNS = ("erdat",)
+
     def __init__(self, database: Database):
         self.database = database
 
@@ -32,7 +34,7 @@ class AnlaLoader(BaseLoader):
 
         dataframe = self.transform_dates(dataframe)
 
-        dataframe = dataframe.astype(object).where(pd.notnull(dataframe), None)
+        dataframe = self.nulls_to_none(dataframe)
 
         records = dataframe.to_dict(orient="records")
 
@@ -70,11 +72,3 @@ class AnlaLoader(BaseLoader):
             connection.execute(text(sql), records)
 
         LOGGER.info("ANLA insertion completed successfully")
-
-    def transform_dates(self, dataframe):
-
-        dataframe["erdat"] = pd.to_datetime(dataframe["erdat"], errors="coerce")
-
-        dataframe["erdat"] = dataframe["erdat"].where(dataframe["erdat"].notna(), None)
-
-        return dataframe

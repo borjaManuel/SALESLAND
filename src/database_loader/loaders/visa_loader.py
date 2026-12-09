@@ -1,4 +1,3 @@
-import pandas as pd
 from config.database import DB_SCHEMA
 from database.connection import Database
 from loaders.base_loader import BaseLoader
@@ -60,7 +59,7 @@ class VisaLoader(BaseLoader):
 
         with self.database.engine.begin() as connection:
             dataframe["numero_lote"] = numero_lote
-            dataframe = dataframe.astype(object).where(pd.notnull(dataframe), None)
+            dataframe = self.nulls_to_none(dataframe)
             records = dataframe.to_dict(orient="records")
 
             LOGGER.info(

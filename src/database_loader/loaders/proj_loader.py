@@ -1,6 +1,5 @@
 from datetime import date, datetime
 
-import pandas as pd
 from config.database import DB_SCHEMA
 from database.connection import Database
 from loaders.base_loader import BaseLoader
@@ -21,6 +20,11 @@ class ProjLoader(BaseLoader):
         "profl": 7,
     }
 
+    # Columnas de fecha (transform_dates de BaseLoader)
+    DATE_COLUMNS = ("plfaz", "plsez")
+    # Solo la fecha, sin hora
+    DATES_AS_DATE = True
+
     def __init__(self, database: Database):
         self.database = database
 
@@ -30,7 +34,7 @@ class ProjLoader(BaseLoader):
 
         dataframe = self.transform_dates(dataframe)
 
-        dataframe = dataframe.astype(object).where(pd.notnull(dataframe), None)
+        dataframe = self.nulls_to_none(dataframe)
 
         self.validate_lengths(dataframe)
 
@@ -70,19 +74,3 @@ class ProjLoader(BaseLoader):
             connection.execute(text(sql), records)
 
         LOGGER.info("PROJ insertion completed successfully")
-
-    def transform_dates(self, dataframe):
-
-        dataframe["plfaz"] = pd.to_datetime(
-            dataframe["plfaz"],
-            errors="coerce",
-        ).dt.date
-
-        dataframe["plsez"] = pd.to_datetime(
-            dataframe["plsez"],
-            errors="coerce",
-        ).dt.date
-
-        dataframe = dataframe.astype(object).where(pd.notnull(dataframe), None)
-
-        return dataframe

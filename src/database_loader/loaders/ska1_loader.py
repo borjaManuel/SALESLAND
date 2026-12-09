@@ -1,4 +1,3 @@
-import pandas as pd
 from config.database import DB_SCHEMA
 from database.connection import Database
 from loaders.base_loader import BaseLoader
@@ -25,6 +24,11 @@ class Ska1Loader(BaseLoader):
         "txt50": 50,
     }
 
+    # Columnas de fecha (transform_dates de BaseLoader)
+    DATE_COLUMNS = ("erdat",)
+    # Solo la fecha, sin hora
+    DATES_AS_DATE = True
+
     def __init__(self, database: Database):
         self.database = database
 
@@ -33,7 +37,7 @@ class Ska1Loader(BaseLoader):
         dataframe = self.transform(dataframe, SKA1_MAPPING)
         dataframe = self.transform_dates(dataframe)
 
-        dataframe = dataframe.astype(object).where(pd.notnull(dataframe), None)
+        dataframe = self.nulls_to_none(dataframe)
 
         self.validate_lengths(dataframe)
 
@@ -87,14 +91,3 @@ class Ska1Loader(BaseLoader):
             connection.execute(text(sql), records)
 
         LOGGER.info("SKA1 insertion completed successfully")
-
-    def transform_dates(self, dataframe):
-
-        dataframe["erdat"] = pd.to_datetime(
-            dataframe["erdat"],
-            errors="coerce",
-        ).dt.date
-
-        dataframe = dataframe.astype(object).where(pd.notnull(dataframe), None)
-
-        return dataframe

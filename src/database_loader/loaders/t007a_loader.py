@@ -1,4 +1,3 @@
-import pandas as pd
 from config.database import DB_SCHEMA
 from database.connection import Database
 from loaders.base_loader import BaseLoader
@@ -26,7 +25,7 @@ class T007aLoader(BaseLoader):
 
         dataframe = self.transform(dataframe, T007A_MAPPING)
 
-        dataframe = dataframe.astype(object).where(pd.notnull(dataframe), None)
+        dataframe = self.nulls_to_none(dataframe)
 
         self.validate_lengths(dataframe)
 
