@@ -1,4 +1,5 @@
 import shutil
+from collections.abc import Sequence
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -6,14 +7,9 @@ from config.settings import load_settings
 from database.connection import Database
 from database.initializer import DatabaseInitializer
 from excel.reader import ExcelReader
-from loaders.clase_facturas_emitidas_loader import ClaseFacturasEmitidasLoader
-from loaders.contrapartida_clientes_loader import ContrapartidaClientesLoader
-from loaders.contrapartida_proveedores_loader import ContrapartidaProveedoresLoader
-from loaders.emitidas_iban_vto_factoring_loader import EmitidasIbanVTOFactoringLoader
-from loaders.indicador_impuesto_loader import IndicadorImpuestoLoader
-from loaders.indicadores_iva_loader import IndicadorIvaLoader
 from loaders.visa_loader import VisaLoader
 from logger.logger import Logger
+from services.import_catalog import PERIODIC_IMPORTS, ImportSource
 
 LOGGER = Logger.get_logger(__name__)
 
@@ -35,37 +31,11 @@ class PeriodicImportService:
 
             reader = ExcelReader()
 
-            loaders = [
-                {
-                    "file": "CONTRAPARTIDA_CLIENTES.xlsx",
-                    "loader": ContrapartidaClientesLoader,
-                },
-                {
-                    "file": "CONTRAPARTIDA_PROVEEDORES.xlsx",
-                    "loader": ContrapartidaProveedoresLoader,
-                },
-                {
-                    "file": "INDICADOR_IMPUESTO.xlsx",
-                    "loader": IndicadorImpuestoLoader,
-                },
-                {
-                    "file": "INDICADOR_IVA.xlsx",
-                    "loader": IndicadorIvaLoader,
-                },
-                {
-                    "file": "CLASE_FACTURAS_EMITIDAS.xlsx",
-                    "loader": ClaseFacturasEmitidasLoader,
-                },
-                {
-                    "file": "EMITIDA_IBAN_VTO_FACTORING.xlsx",
-                    "loader": EmitidasIbanVTOFactoringLoader,
-                },
-            ]
-
             available_files = self._get_available_files(
-                loaders,
+                PERIODIC_IMPORTS,
                 settings.periodic_data_dir,
             )
+
             available_files.extend(
                 self._get_visa_files(
                     settings.visa_data_dir,
@@ -119,7 +89,7 @@ class PeriodicImportService:
             database.dispose()
 
     def _get_available_files(
-        self, loaders: list[dict], periodic_data_dir: Path
+        self, sources: Sequence[ImportSource], periodic_data_dir: Path
     ) -> list[dict]:
         """
         Returns configured Excel files available in the existing periodic directory.
@@ -128,8 +98,8 @@ class PeriodicImportService:
         available_files = []
         minimum_age = timedelta(minutes=5)
         current_time = datetime.now()
-        for item in loaders:
-            file_path = periodic_data_dir / item["file"]
+        for item in sources:
+            file_path = periodic_data_dir / item.file
 
             if not file_path.is_file():
                 continue
@@ -146,7 +116,7 @@ class PeriodicImportService:
             available_files.append(
                 {
                     "file": file_path,
-                    "loader": item["loader"],
+                    "loader": item.loader,
                     "data_dir": periodic_data_dir,
                 }
             )
