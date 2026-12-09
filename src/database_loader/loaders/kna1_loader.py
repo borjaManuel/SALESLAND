@@ -1,10 +1,10 @@
 import pandas as pd
-from sqlalchemy import text
-
+from config.database import DB_SCHEMA
 from database.connection import Database
 from loaders.base_loader import BaseLoader
 from logger.logger import Logger
 from mappings.kna1_mapping import KNA1_MAPPING
+from sqlalchemy import text
 
 LOGGER = Logger.get_logger(__name__)
 
@@ -47,8 +47,8 @@ class Kna1Loader(BaseLoader):
 
         LOGGER.info("Preparing KNA1 insertion. Records: %s", len(records))
 
-        sql = """
-                INSERT INTO kna1 (
+        sql = f"""
+                INSERT INTO {DB_SCHEMA}.kna1 (
                     kunnr,
                     land1,
                     name1,

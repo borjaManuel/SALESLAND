@@ -1,10 +1,10 @@
 import pandas as pd
-from sqlalchemy import text
-
+from config.database import DB_SCHEMA
 from database.connection import Database
 from loaders.base_loader import BaseLoader
 from logger.logger import Logger
 from mappings.anla_mapping import ANLA_MAPPING
+from sqlalchemy import text
 
 LOGGER = Logger.get_logger(__name__)
 
@@ -31,9 +31,9 @@ class AnlaLoader(BaseLoader):
 
         LOGGER.info("Preparing ANLA insertion. Records: %s", len(records))
 
-        sql = """
+        sql = f"""
 
-        INSERT INTO anla (
+        INSERT INTO {DB_SCHEMA}.anla (
             bukrs,
             anln1,
             anln2,

@@ -1,10 +1,10 @@
 import pandas as pd
-from sqlalchemy import text
-
+from config.database import DB_SCHEMA
 from database.connection import Database
 from loaders.base_loader import BaseLoader
 from logger.logger import Logger
 from mappings.lfb1_mapping import LFB1_MAPPING
+from sqlalchemy import text
 
 LOGGER = Logger.get_logger(__name__)
 
@@ -30,8 +30,8 @@ class Lfb1Loader(BaseLoader):
 
         LOGGER.info("Preparing LFB1 insertion. Records: %s", len(records))
 
-        sql = """
-            INSERT INTO lfb1 (
+        sql = f"""
+            INSERT INTO {DB_SCHEMA}.lfb1 (
                 lifnr,
                 bukrs,
                 pernr,

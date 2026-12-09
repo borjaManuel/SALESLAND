@@ -1,10 +1,10 @@
 import pandas as pd
-from sqlalchemy import text
-
+from config.database import DB_SCHEMA
 from database.connection import Database
 from loaders.base_loader import BaseLoader
 from logger.logger import Logger
 from mappings.ska1_mapping import SKA1_MAPPING
+from sqlalchemy import text
 
 LOGGER = Logger.get_logger(__name__)
 
@@ -27,8 +27,8 @@ class Ska1Loader(BaseLoader):
 
         LOGGER.info("Preparing SKA1 insertion. Records: %s", len(records))
 
-        sql = """
-            INSERT INTO ska1 (
+        sql = f"""
+            INSERT INTO {DB_SCHEMA}.ska1 (
                 ktopl,
                 saknr,
                 xbilk,

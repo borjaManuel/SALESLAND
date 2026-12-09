@@ -1,4 +1,6 @@
+from config.database import DB_SCHEMA
 from database.connection import Database
+from database.schemas.received_invoices import ReceivedInvoicesSchema
 from logger.logger import Logger
 from sqlalchemy import text
 
@@ -12,8 +14,10 @@ class DatabaseInitializer:
     Creates required tables if they do not already exist.
     """
 
-    def __init__(self, database: Database):
+    def __init__(self, database: Database, schemas=None):
         self.database = database
+        # Esquemas adicionales (tablas de salida, vistas...): por defecto, facturas recibidas de Kodak
+        self.schemas = schemas if schemas is not None else (ReceivedInvoicesSchema(),)
 
     def create_tables(self) -> None:
         """
@@ -23,8 +27,8 @@ class DatabaseInitializer:
         starting the data import process.
         """
 
-        create_excell_visa = """
-        CREATE TABLE IF NOT EXISTS excell_visa (
+        create_excell_visa = f"""
+        CREATE TABLE IF NOT EXISTS {DB_SCHEMA}.excell_visa (
             id SERIAL PRIMARY KEY,
             factura VARCHAR(50) NOT NULL,
             cuenta_contable VARCHAR(20) NOT NULL,
@@ -33,8 +37,8 @@ class DatabaseInitializer:
             UNIQUE (factura, numero_lote)
         );
         """
-        create_kna1 = """
-        CREATE TABLE IF NOT EXISTS kna1 (
+        create_kna1 = f"""
+        CREATE TABLE IF NOT EXISTS {DB_SCHEMA}.kna1 (
 
             kunnr VARCHAR(10) PRIMARY KEY,
             land1 VARCHAR(3),
@@ -61,8 +65,8 @@ class DatabaseInitializer:
         );
         """
 
-        create_anla = """
-        CREATE TABLE IF NOT EXISTS anla (
+        create_anla = f"""
+        CREATE TABLE IF NOT EXISTS {DB_SCHEMA}.anla (
             bukrs VARCHAR(4),
             anln1 VARCHAR(12),
             anln2 VARCHAR(4),
@@ -73,8 +77,8 @@ class DatabaseInitializer:
         );
         """
 
-        create_knb1 = """
-        CREATE TABLE IF NOT EXISTS knb1 (
+        create_knb1 = f"""
+        CREATE TABLE IF NOT EXISTS {DB_SCHEMA}.knb1 (
             kunnr VARCHAR(10),
             bukrs VARCHAR(4),
             akont VARCHAR(10),
@@ -88,8 +92,8 @@ class DatabaseInitializer:
         );
         """
 
-        create_lfa1 = """
-        CREATE TABLE IF NOT EXISTS lfa1 (
+        create_lfa1 = f"""
+        CREATE TABLE IF NOT EXISTS {DB_SCHEMA}.lfa1 (
             lifnr VARCHAR(10) PRIMARY KEY,
             land1 VARCHAR(3),
             name1 VARCHAR(35),
@@ -106,8 +110,8 @@ class DatabaseInitializer:
         );
         """
 
-        create_lfb1 = """
-        CREATE TABLE IF NOT EXISTS lfb1 (
+        create_lfb1 = f"""
+        CREATE TABLE IF NOT EXISTS {DB_SCHEMA}.lfb1 (
             lifnr VARCHAR(10),
             bukrs VARCHAR(4),
             pernr VARCHAR(8),
@@ -126,8 +130,8 @@ class DatabaseInitializer:
         );
         """
 
-        create_lfbw = """
-        CREATE TABLE IF NOT EXISTS lfbw (
+        create_lfbw = f"""
+        CREATE TABLE IF NOT EXISTS {DB_SCHEMA}.lfbw (
             lifnr VARCHAR(10),
             bukrs VARCHAR(4),
             witht VARCHAR(2),
@@ -144,8 +148,8 @@ class DatabaseInitializer:
         );
         """
 
-        create_proj = """
-        CREATE TABLE IF NOT EXISTS proj (
+        create_proj = f"""
+        CREATE TABLE IF NOT EXISTS {DB_SCHEMA}.proj (
             pspid VARCHAR(24) PRIMARY KEY,
             post1 VARCHAR(40),
             vbukr VARCHAR(4),
@@ -156,8 +160,8 @@ class DatabaseInitializer:
         );
         """
 
-        create_ska1 = """
-        CREATE TABLE IF NOT EXISTS ska1 (
+        create_ska1 = f"""
+        CREATE TABLE IF NOT EXISTS {DB_SCHEMA}.ska1 (
             ktopl VARCHAR(4),
             saknr VARCHAR(10),
             xbilk VARCHAR(1),
@@ -174,8 +178,8 @@ class DatabaseInitializer:
         );
         """
 
-        create_t007a = """
-        CREATE TABLE IF NOT EXISTS t007a (
+        create_t007a = f"""
+        CREATE TABLE IF NOT EXISTS {DB_SCHEMA}.t007a (
             kalsm VARCHAR(6),
             mwskz VARCHAR(2),
             mwskt VARCHAR(1),
@@ -185,8 +189,8 @@ class DatabaseInitializer:
         );
         """
 
-        create_t059z = """
-        CREATE TABLE IF NOT EXISTS t059z (
+        create_t059z = f"""
+        CREATE TABLE IF NOT EXISTS {DB_SCHEMA}.t059z (
             land1 VARCHAR(3),
             witht VARCHAR(2),
             wt_withcd VARCHAR(2),
@@ -197,15 +201,15 @@ class DatabaseInitializer:
         );
         """
 
-        create_contrapartida_clientes = """
-        CREATE TABLE IF NOT EXISTS contrapartida_clientes (
+        create_contrapartida_clientes = f"""
+        CREATE TABLE IF NOT EXISTS {DB_SCHEMA}.contrapartida_clientes (
             clase_factura VARCHAR(50) PRIMARY KEY,
             cuenta_contable VARCHAR(20) NOT NULL
         );
         """
 
-        create_contrapartida_proveedores = """
-        CREATE TABLE IF NOT EXISTS contrapartida_proveedores (
+        create_contrapartida_proveedores = f"""
+        CREATE TABLE IF NOT EXISTS {DB_SCHEMA}.contrapartida_proveedores (
             numero VARCHAR(10) PRIMARY KEY,
             proveedor VARCHAR(100),
             cuenta_gasto VARCHAR(20),
@@ -214,16 +218,16 @@ class DatabaseInitializer:
         );
         """
 
-        create_indicador_impuesto = """
-        CREATE TABLE IF NOT EXISTS indicador_impuesto (
+        create_indicador_impuesto = f"""
+        CREATE TABLE IF NOT EXISTS {DB_SCHEMA}.indicador_impuesto (
             pep VARCHAR(10) PRIMARY KEY,
             literal VARCHAR(100),
             financiero VARCHAR(2)
         );
         """
 
-        create_indicador_iva = """
-        CREATE TABLE IF NOT EXISTS indicador_iva (
+        create_indicador_iva = f"""
+        CREATE TABLE IF NOT EXISTS {DB_SCHEMA}.indicador_iva (
             indicadores_iva VARCHAR(10) PRIMARY KEY,
             tasa VARCHAR(10),
             tipo VARCHAR(100),
@@ -231,15 +235,15 @@ class DatabaseInitializer:
         );
         """
 
-        create_clase_facturas_emitidas = """
-        CREATE TABLE IF NOT EXISTS clase_facturas_emitidas (
+        create_clase_facturas_emitidas = f"""
+        CREATE TABLE IF NOT EXISTS {DB_SCHEMA}.clase_facturas_emitidas (
             pep VARCHAR(20) PRIMARY KEY,
             clase_factura VARCHAR(50) NOT NULL
         );
         """
 
-        create_emitidas_iban_vto_factoring = """
-        CREATE TABLE IF NOT EXISTS emitidas_iban_vto_factoring (
+        create_emitidas_iban_vto_factoring = f"""
+        CREATE TABLE IF NOT EXISTS {DB_SCHEMA}.emitidas_iban_vto_factoring (
             codigo INTEGER PRIMARY KEY,
             cliente VARCHAR(150) NOT NULL,
             vencimiento VARCHAR(50),
@@ -266,4 +270,8 @@ class DatabaseInitializer:
             connection.execute(text(create_indicador_iva))
             connection.execute(text(create_clase_facturas_emitidas))
             connection.execute(text(create_emitidas_iban_vto_factoring))
+            # Esquemas adicionales: tablas de salida con sus índices y vistas
+            for schema in self.schemas:
+                for statement in schema.statements():
+                    connection.execute(text(statement))
         LOGGER.info("Database tables initialized successfully")

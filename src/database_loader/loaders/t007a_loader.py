@@ -1,10 +1,10 @@
 import pandas as pd
-from sqlalchemy import text
-
+from config.database import DB_SCHEMA
 from database.connection import Database
 from loaders.base_loader import BaseLoader
 from logger.logger import Logger
 from mappings.t007a_mapping import T007A_MAPPING
+from sqlalchemy import text
 
 LOGGER = Logger.get_logger(__name__)
 
@@ -26,8 +26,8 @@ class T007aLoader(BaseLoader):
 
         LOGGER.info("Preparing T007A insertion. Records: %s", len(records))
 
-        sql = """
-            INSERT INTO t007a (
+        sql = f"""
+            INSERT INTO {DB_SCHEMA}.t007a (
                 kalsm,
                 mwskz,
                 mwskt,

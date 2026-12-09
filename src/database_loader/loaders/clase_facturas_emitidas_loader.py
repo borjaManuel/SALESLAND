@@ -1,4 +1,5 @@
 import pandas as pd
+from config.database import DB_SCHEMA
 from database.connection import Database
 from loaders.base_loader import BaseLoader
 from logger.logger import Logger
@@ -59,8 +60,8 @@ class ClaseFacturasEmitidasLoader(BaseLoader):
 
         records = dataframe.to_dict(orient="records")
 
-        sql = """
-            INSERT INTO clase_facturas_emitidas (
+        sql = f"""
+            INSERT INTO {DB_SCHEMA}.clase_facturas_emitidas (
                 pep,
                 clase_factura
             )

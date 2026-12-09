@@ -1,4 +1,5 @@
 import pandas as pd
+from config.database import DB_SCHEMA
 from database.connection import Database
 from loaders.base_loader import BaseLoader
 from logger.logger import Logger
@@ -65,8 +66,8 @@ class EmitidasIbanVTOFactoringLoader(BaseLoader):
 
         records = dataframe.to_dict(orient="records")
 
-        sql = """
-            INSERT INTO emitidas_iban_vto_factoring (
+        sql = f"""
+            INSERT INTO {DB_SCHEMA}.emitidas_iban_vto_factoring (
                 codigo,
                 cliente,
                 vencimiento,

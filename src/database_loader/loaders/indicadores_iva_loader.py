@@ -1,9 +1,9 @@
 import pandas as pd
-from sqlalchemy import text
-
+from config.database import DB_SCHEMA
 from database.connection import Database
 from loaders.base_loader import BaseLoader
 from logger.logger import Logger
+from sqlalchemy import text
 
 LOGGER = Logger.get_logger(__name__)
 
@@ -64,8 +64,8 @@ class IndicadorIvaLoader(BaseLoader):
 
         records = dataframe.to_dict(orient="records")
 
-        sql = """
-            INSERT INTO indicador_iva (
+        sql = f"""
+            INSERT INTO {DB_SCHEMA}.indicador_iva (
                 indicadores_iva,
                 tasa,
                 tipo,

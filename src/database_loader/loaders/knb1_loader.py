@@ -1,10 +1,10 @@
 import pandas as pd
-from sqlalchemy import text
-
+from config.database import DB_SCHEMA
 from database.connection import Database
 from loaders.base_loader import BaseLoader
 from logger.logger import Logger
 from mappings.knb1_mapping import KNB1_MAPPING
+from sqlalchemy import text
 
 LOGGER = Logger.get_logger(__name__)
 
@@ -37,8 +37,8 @@ class Knb1Loader(BaseLoader):
 
         LOGGER.info("Preparing KNB1 insertion. Records: %s", len(records))
 
-        sql = """
-            INSERT INTO knb1 (
+        sql = f"""
+            INSERT INTO {DB_SCHEMA}.knb1 (
                 kunnr,
                 bukrs,
                 akont,

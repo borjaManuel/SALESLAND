@@ -1,4 +1,5 @@
 import pandas as pd
+from config.database import DB_SCHEMA
 from database.connection import Database
 from loaders.base_loader import BaseLoader
 from logger.logger import Logger
@@ -65,8 +66,8 @@ class ContrapartidaProveedoresLoader(BaseLoader):
 
         records = dataframe.to_dict(orient="records")
 
-        sql = """
-            INSERT INTO contrapartida_proveedores (
+        sql = f"""
+            INSERT INTO {DB_SCHEMA}.contrapartida_proveedores (
                 numero,
                 proveedor,
                 cuenta_gasto,

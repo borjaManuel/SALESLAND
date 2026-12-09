@@ -1,10 +1,10 @@
 import pandas as pd
-from sqlalchemy import text
-
+from config.database import DB_SCHEMA
 from database.connection import Database
 from loaders.base_loader import BaseLoader
 from logger.logger import Logger
 from mappings.visa_mapping import VISA_MAPPING
+from sqlalchemy import text
 
 LOGGER = Logger.get_logger(__name__)
 
@@ -39,9 +39,9 @@ class VisaLoader(BaseLoader):
 
         self.validate_lengths(dataframe)
 
-        sql = """
+        sql = f"""
 
-        INSERT INTO excell_visa (
+        INSERT INTO {DB_SCHEMA}.excell_visa (
             factura,
             cuenta_contable,
             pep,

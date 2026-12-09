@@ -1,10 +1,10 @@
 import pandas as pd
-from sqlalchemy import text
-
+from config.database import DB_SCHEMA
 from database.connection import Database
 from loaders.base_loader import BaseLoader
 from logger.logger import Logger
 from mappings.lfbw_mapping import LFBW_MAPPING
+from sqlalchemy import text
 
 LOGGER = Logger.get_logger(__name__)
 
@@ -29,8 +29,8 @@ class LfbwLoader(BaseLoader):
 
         LOGGER.info("Preparing LFBW insertion. Records: %s", len(records))
 
-        sql = """
-            INSERT INTO lfbw (
+        sql = f"""
+            INSERT INTO {DB_SCHEMA}.lfbw (
                 lifnr,
                 bukrs,
                 witht,

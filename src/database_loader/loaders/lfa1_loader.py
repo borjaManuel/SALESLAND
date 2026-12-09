@@ -1,10 +1,10 @@
 import pandas as pd
-from sqlalchemy import text
-
+from config.database import DB_SCHEMA
 from database.connection import Database
 from loaders.base_loader import BaseLoader
 from logger.logger import Logger
 from mappings.lfa1_mapping import LFA1_MAPPING
+from sqlalchemy import text
 
 LOGGER = Logger.get_logger(__name__)
 
@@ -30,8 +30,8 @@ class Lfa1Loader(BaseLoader):
 
         LOGGER.info("Preparing LFA1 insertion. Records: %s", len(records))
 
-        sql = """
-            INSERT INTO lfa1 (
+        sql = f"""
+            INSERT INTO {DB_SCHEMA}.lfa1 (
                 lifnr,
                 land1,
                 name1,

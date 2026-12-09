@@ -5,7 +5,7 @@ services:
     restart: unless-stopped
 
     environment:
-      POSTGRES_DB: salesland_test
+      POSTGRES_DB: sap_teknei_exchange
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
 
@@ -14,6 +14,8 @@ services:
 
     volumes:
       - postgres_data:/var/lib/postgresql/data
+      # Scripts de inicialización (esquema exchange): solo se ejecutan con el volumen vacío
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
 
 volumes:
   postgres_data:

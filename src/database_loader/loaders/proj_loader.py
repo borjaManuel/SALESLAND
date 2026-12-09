@@ -1,12 +1,12 @@
 from datetime import date, datetime
 
 import pandas as pd
-from sqlalchemy import text
-
+from config.database import DB_SCHEMA
 from database.connection import Database
 from loaders.base_loader import BaseLoader
 from logger.logger import Logger
 from mappings.proj_mapping import PROJ_MAPPING
+from sqlalchemy import text
 
 LOGGER = Logger.get_logger(__name__)
 
@@ -30,8 +30,8 @@ class ProjLoader(BaseLoader):
 
         LOGGER.info("Preparing PROJ insertion. Records: %s", len(records))
 
-        sql = """
-            INSERT INTO proj (
+        sql = f"""
+            INSERT INTO {DB_SCHEMA}.proj (
                 pspid,
                 post1,
                 vbukr,
