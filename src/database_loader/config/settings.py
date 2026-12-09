@@ -38,7 +38,14 @@ def load_settings() -> Settings:
     Raises:
         RuntimeError: If any required environment variable is missing.
     """
-    required = ["DB_HOST", "DB_PORT", "DB_NAME", "DB_USER", "DB_PASSWORD"]
+    required = [
+        "DB_HOST",
+        "DB_PORT",
+        "DB_NAME",
+        "DB_USER",
+        "DB_PASSWORD",
+        "PERIODIC_DATA_DIR",
+    ]
 
     missing = [x for x in required if not os.getenv(x)]
 
