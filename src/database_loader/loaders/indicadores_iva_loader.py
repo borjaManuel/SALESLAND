@@ -17,6 +17,14 @@ class IndicadorIvaLoader(BaseLoader):
     column names and performs an upsert based on the VAT indicator.
     """
 
+    # Longitud máxima de cada campo (validate_lengths de BaseLoader)
+    MAX_LENGTHS = {
+        "indicadores_iva": 10,
+        "tasa": 10,
+        "tipo": 100,
+        "prorrata": 10,
+    }
+
     def __init__(self, database: Database):
         self.database = database
 
@@ -266,30 +274,7 @@ class IndicadorIvaLoader(BaseLoader):
         # PRORRATA can be empty.
 
         # Validate maximum lengths
-        limits = {
-            "indicadores_iva": 10,
-            "tasa": 10,
-            "tipo": 100,
-            "prorrata": 10,
-        }
-
-        for field, size in limits.items():
-
-            invalid = dataframe[
-                dataframe[field].notna()
-                & (dataframe[field].astype(str).str.len() > size)
-            ]
-
-            if not invalid.empty:
-                LOGGER.error(
-                    "Field %s exceeds limit %s",
-                    field,
-                    size,
-                )
-
-                LOGGER.error(invalid[[field]].to_dict())
-
-                raise ValueError(f"{field} exceeds maximum length {size}")
+        self.validate_lengths(dataframe)
 
         # Validate duplicate VAT indicators
         duplicates = dataframe[dataframe["indicadores_iva"].duplicated(keep=False)]

@@ -17,6 +17,15 @@ class ContrapartidaProveedoresLoader(BaseLoader):
     names and performs an upsert based on the supplier number.
     """
 
+    # Longitud máxima de cada campo (validate_lengths de BaseLoader)
+    MAX_LENGTHS = {
+        "numero": 10,
+        "proveedor": 100,
+        "cuenta_gasto": 20,
+        "clase_documento": 10,
+        "pep": 20,
+    }
+
     def __init__(self, database: Database):
         self.database = database
 
@@ -238,31 +247,7 @@ class ContrapartidaProveedoresLoader(BaseLoader):
         # No se valida como obligatorio.
 
         # Validar longitudes máximas
-        limits = {
-            "numero": 10,
-            "proveedor": 100,
-            "cuenta_gasto": 20,
-            "clase_documento": 10,
-            "pep": 20,
-        }
-
-        for field, size in limits.items():
-
-            invalid = dataframe[
-                dataframe[field].notna()
-                & (dataframe[field].astype(str).str.len() > size)
-            ]
-
-            if not invalid.empty:
-                LOGGER.error(
-                    "Field %s exceeds limit %s",
-                    field,
-                    size,
-                )
-
-                LOGGER.error(invalid[[field]].to_dict())
-
-                raise ValueError(f"{field} exceeds maximum length {size}")
+        self.validate_lengths(dataframe)
 
         # Validar que no existan números de proveedor duplicados
         duplicates = dataframe[dataframe["numero"].duplicated(keep=False)]

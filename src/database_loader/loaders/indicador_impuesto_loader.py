@@ -17,6 +17,13 @@ class IndicadorImpuestoLoader(BaseLoader):
     column names and performs an upsert based on the PEP value.
     """
 
+    # Longitud máxima de cada campo (validate_lengths de BaseLoader)
+    MAX_LENGTHS = {
+        "pep": 10,
+        "literal": 100,
+        "financiero": 2,
+    }
+
     def __init__(self, database: Database):
         self.database = database
 
@@ -217,29 +224,7 @@ class IndicadorImpuestoLoader(BaseLoader):
             raise ValueError("financiero cannot be empty")
 
         # Validate maximum lengths
-        limits = {
-            "pep": 10,
-            "literal": 100,
-            "financiero": 2,
-        }
-
-        for field, size in limits.items():
-
-            invalid = dataframe[
-                dataframe[field].notna()
-                & (dataframe[field].astype(str).str.len() > size)
-            ]
-
-            if not invalid.empty:
-                LOGGER.error(
-                    "Field %s exceeds limit %s",
-                    field,
-                    size,
-                )
-
-                LOGGER.error(invalid[[field]].to_dict())
-
-                raise ValueError(f"{field} exceeds maximum length {size}")
+        self.validate_lengths(dataframe)
 
         # Validate duplicate PEP values in the Excel file.
         duplicates = dataframe[dataframe["pep"].duplicated(keep=False)]

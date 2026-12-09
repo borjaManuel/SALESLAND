@@ -12,6 +12,14 @@ LOGGER = Logger.get_logger(__name__)
 
 
 class ProjLoader(BaseLoader):
+    # Longitud máxima de cada campo (validate_lengths de BaseLoader)
+    MAX_LENGTHS = {
+        "pspid": 24,
+        "post1": 40,
+        "vbukr": 4,
+        "waers": 5,
+        "profl": 7,
+    }
 
     def __init__(self, database: Database):
         self.database = database
@@ -62,28 +70,6 @@ class ProjLoader(BaseLoader):
             connection.execute(text(sql), records)
 
         LOGGER.info("PROJ insertion completed successfully")
-
-    def validate_lengths(self, dataframe):
-
-        limits = {
-            "pspid": 24,
-            "post1": 40,
-            "vbukr": 4,
-            "waers": 5,
-            "profl": 7,
-        }
-
-        for field, size in limits.items():
-
-            invalid = dataframe[
-                dataframe[field].notna()
-                & (dataframe[field].astype(str).str.len() > size)
-            ]
-
-            if not invalid.empty:
-                LOGGER.error("Field %s exceeds limit %s", field, size)
-                LOGGER.error(invalid[[field]].to_dict())
-                raise ValueError(f"{field} exceeds maximum length {size}")
 
     def transform_dates(self, dataframe):
 

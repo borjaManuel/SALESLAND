@@ -17,6 +17,12 @@ class ClaseFacturasEmitidasLoader(BaseLoader):
     names and performs an upsert based on the PEP.
     """
 
+    # Longitud máxima de cada campo (validate_lengths de BaseLoader)
+    MAX_LENGTHS = {
+        "pep": 50,
+        "clase_factura": 50,
+    }
+
     def __init__(self, database: Database):
         self.database = database
 
@@ -179,28 +185,7 @@ class ClaseFacturasEmitidasLoader(BaseLoader):
             raise ValueError("clase_factura cannot be empty")
 
         # Validar longitudes máximas
-        limits = {
-            "pep": 50,
-            "clase_factura": 50,
-        }
-
-        for field, size in limits.items():
-
-            invalid = dataframe[
-                dataframe[field].notna()
-                & (dataframe[field].astype(str).str.len() > size)
-            ]
-
-            if not invalid.empty:
-                LOGGER.error(
-                    "Field %s exceeds limit %s",
-                    field,
-                    size,
-                )
-
-                LOGGER.error(invalid[[field]].to_dict())
-
-                raise ValueError(f"{field} exceeds maximum length {size}")
+        self.validate_lengths(dataframe)
 
     def debug_record(self, record):
         """

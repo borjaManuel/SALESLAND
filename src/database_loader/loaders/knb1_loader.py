@@ -17,6 +17,18 @@ class Knb1Loader(BaseLoader):
     and inserts the resulting records into the target database table.
     """
 
+    # Longitud máxima de cada campo (validate_lengths de BaseLoader)
+    MAX_LENGTHS = {
+        "kunnr": 10,
+        "bukrs": 4,
+        "akont": 10,
+        "zwels": 10,
+        "zterm": 4,
+        "ernam": 12,
+        "sperr": 1,
+        "loevm": 1,
+    }
+
     def __init__(self, database: Database):
         self.database = database
 
@@ -74,37 +86,6 @@ class Knb1Loader(BaseLoader):
             connection.execute(text(sql), records)
 
         LOGGER.info("KNB1 insertion completed successfully")
-
-    def validate_lengths(self, dataframe: pd.DataFrame):
-
-        limits = {
-            "kunnr": 10,
-            "bukrs": 4,
-            "akont": 10,
-            "zwels": 10,
-            "zterm": 4,
-            "ernam": 12,
-            "sperr": 1,
-            "loevm": 1,
-        }
-
-        for field, size in limits.items():
-
-            invalid = dataframe[
-                dataframe[field].notna()
-                & (dataframe[field].astype(str).str.len() > size)
-            ]
-
-            if not invalid.empty:
-                LOGGER.error(
-                    "Field '%s' exceeds maximum length %s",
-                    field,
-                    size,
-                )
-
-                LOGGER.error(invalid[[field]].to_dict())
-
-                raise ValueError(f"{field} exceeds maximum length {size}")
 
     def transform_dates(self, dataframe: pd.DataFrame) -> pd.DataFrame:
         """

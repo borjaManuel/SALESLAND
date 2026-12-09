@@ -10,6 +10,14 @@ LOGGER = Logger.get_logger(__name__)
 
 
 class T059zLoader(BaseLoader):
+    # Longitud máxima de cada campo (validate_lengths de BaseLoader)
+    MAX_LENGTHS = {
+        "land1": 3,
+        "witht": 2,
+        "wt_withcd": 2,
+        "text40": 40,
+        "wt_qsbase": 3,
+    }
 
     def __init__(self, database: Database):
         self.database = database
@@ -54,28 +62,6 @@ class T059zLoader(BaseLoader):
             connection.execute(text(sql), records)
 
         LOGGER.info("T059Z insertion completed successfully")
-
-    def validate_lengths(self, dataframe):
-
-        limits = {
-            "land1": 3,
-            "witht": 2,
-            "wt_withcd": 2,
-            "text40": 40,
-            "wt_qsbase": 3,
-        }
-
-        for field, size in limits.items():
-
-            invalid = dataframe[
-                dataframe[field].notna()
-                & (dataframe[field].astype(str).str.len() > size)
-            ]
-
-            if not invalid.empty:
-                LOGGER.error("Field %s exceeds limit %s", field, size)
-                LOGGER.error(invalid[[field]].to_dict())
-                raise ValueError(f"{field} exceeds maximum length {size}")
 
     def normalize_decimal(self, value):
 

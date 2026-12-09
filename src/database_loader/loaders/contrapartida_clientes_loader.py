@@ -17,6 +17,12 @@ class ContrapartidaClientesLoader(BaseLoader):
     names and performs an upsert based on the invoice class.
     """
 
+    # Longitud máxima de cada campo (validate_lengths de BaseLoader)
+    MAX_LENGTHS = {
+        "clase_factura": 50,
+        "cuenta_contable": 20,
+    }
+
     def __init__(self, database: Database):
         self.database = database
 
@@ -180,28 +186,7 @@ class ContrapartidaClientesLoader(BaseLoader):
             raise ValueError("cuenta_contable cannot be empty")
 
         # Validar longitudes máximas
-        limits = {
-            "clase_factura": 50,
-            "cuenta_contable": 20,
-        }
-
-        for field, size in limits.items():
-
-            invalid = dataframe[
-                dataframe[field].notna()
-                & (dataframe[field].astype(str).str.len() > size)
-            ]
-
-            if not invalid.empty:
-                LOGGER.error(
-                    "Field %s exceeds limit %s",
-                    field,
-                    size,
-                )
-
-                LOGGER.error(invalid[[field]].to_dict())
-
-                raise ValueError(f"{field} exceeds maximum length {size}")
+        self.validate_lengths(dataframe)
 
     def debug_record(self, record):
         """

@@ -14,6 +14,15 @@ class AnlaLoader(BaseLoader):
     Loader responsible for importing ANLA fixed assets data.
     """
 
+    # Longitud máxima de cada campo (validate_lengths de BaseLoader)
+    MAX_LENGTHS = {
+        "bukrs": 4,
+        "anln1": 12,
+        "anln2": 4,
+        "anlkl": 8,
+        "txt50": 50,
+    }
+
     def __init__(self, database: Database):
         self.database = database
 
@@ -69,18 +78,3 @@ class AnlaLoader(BaseLoader):
         dataframe["erdat"] = dataframe["erdat"].where(dataframe["erdat"].notna(), None)
 
         return dataframe
-
-    def validate_lengths(self, dataframe):
-
-        limits = {"bukrs": 4, "anln1": 12, "anln2": 4, "anlkl": 8, "txt50": 50}
-
-        for field, size in limits.items():
-
-            invalid = dataframe[
-                dataframe[field].notna()
-                & (dataframe[field].astype(str).str.len() > size)
-            ]
-
-            if not invalid.empty:
-
-                raise ValueError(f"{field} exceeds maximum length {size}")

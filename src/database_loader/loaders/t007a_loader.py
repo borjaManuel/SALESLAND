@@ -10,6 +10,14 @@ LOGGER = Logger.get_logger(__name__)
 
 
 class T007aLoader(BaseLoader):
+    # Longitud máxima de cada campo (validate_lengths de BaseLoader)
+    MAX_LENGTHS = {
+        "kalsm": 6,
+        "mwskz": 2,
+        "mwskt": 1,
+        "egbld": 1,
+        "text1": 50,
+    }
 
     def __init__(self, database: Database):
         self.database = database
@@ -51,25 +59,3 @@ class T007aLoader(BaseLoader):
             connection.execute(text(sql), records)
 
         LOGGER.info("T007A insertion completed successfully")
-
-    def validate_lengths(self, dataframe):
-
-        limits = {
-            "kalsm": 6,
-            "mwskz": 2,
-            "mwskt": 1,
-            "egbld": 1,
-            "text1": 50,
-        }
-
-        for field, size in limits.items():
-
-            invalid = dataframe[
-                dataframe[field].notna()
-                & (dataframe[field].astype(str).str.len() > size)
-            ]
-
-            if not invalid.empty:
-                LOGGER.error("Field %s exceeds limit %s", field, size)
-                LOGGER.error(invalid[[field]].to_dict())
-                raise ValueError(f"{field} exceeds maximum length {size}")

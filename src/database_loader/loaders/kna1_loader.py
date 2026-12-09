@@ -17,6 +17,30 @@ class Kna1Loader(BaseLoader):
     and inserts the resulting records into the target database table.
     """
 
+    # Longitud máxima de cada campo (validate_lengths de BaseLoader)
+    MAX_LENGTHS = {
+        "kunnr": 10,
+        "land1": 3,
+        "name1": 35,
+        "ort01": 35,
+        "pstlz": 10,
+        "regio": 3,
+        "aufsd": 2,
+        "sortl": 10,
+        "stras": 35,
+        "telf1": 16,
+        "name2": 35,
+        "anred": 15,
+        "ernam": 12,
+        "ktokd": 4,
+        "faksd": 2,
+        "spras": 2,
+        "stcd1": 16,
+        "kokrs": 4,
+        "stceg": 20,
+        "stcd5": 16,
+    }
+
     def __init__(self, database: Database):
         self.database = database
 
@@ -132,45 +156,6 @@ class Kna1Loader(BaseLoader):
 
         LOGGER.info("KNA1 insertion completed successfully")
 
-    def validate_lengths(self, dataframe):
-
-        limits = {
-            "kunnr": 10,
-            "land1": 3,
-            "name1": 35,
-            "ort01": 35,
-            "pstlz": 10,
-            "regio": 3,
-            "aufsd": 2,
-            "sortl": 10,
-            "stras": 35,
-            "telf1": 16,
-            "name2": 35,
-            "anred": 15,
-            "ernam": 12,
-            "ktokd": 4,
-            "faksd": 2,
-            "spras": 2,
-            "stcd1": 16,
-            "kokrs": 4,
-            "stceg": 20,
-            "stcd5": 16,
-        }
-
-        for field, size in limits.items():
-
-            invalid = dataframe[
-                dataframe[field].notna()
-                & (dataframe[field].astype(str).str.len() > size)
-            ]
-
-            if not invalid.empty:
-                LOGGER.error("Field %s exceeds limit %s", field, size)
-
-                LOGGER.error(invalid[[field]].to_dict())
-
-                raise ValueError(f"{field} exceeds maximum length {size}")
-
     def transform_dates(self, dataframe: pd.DataFrame) -> pd.DataFrame:
 
         dataframe["erdat"] = pd.to_datetime(dataframe["erdat"], errors="coerce")
@@ -180,28 +165,7 @@ class Kna1Loader(BaseLoader):
         return dataframe
 
     def debug_record_lengths(self, record):
-        limits = {
-            "kunnr": 10,
-            "land1": 3,
-            "name1": 35,
-            "ort01": 35,
-            "pstlz": 10,
-            "regio": 3,
-            "aufsd": 2,
-            "sortl": 10,
-            "stras": 35,
-            "telf1": 16,
-            "name2": 35,
-            "anred": 15,
-            "ernam": 12,
-            "ktokd": 4,
-            "faksd": 2,
-            "spras": 2,
-            "stcd1": 16,
-            "kokrs": 4,
-            "stceg": 20,
-            "stcd5": 16,
-        }
+        limits = self.MAX_LENGTHS
 
         for field, value in record.items():
             if value is not None:

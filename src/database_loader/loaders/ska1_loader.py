@@ -10,6 +10,20 @@ LOGGER = Logger.get_logger(__name__)
 
 
 class Ska1Loader(BaseLoader):
+    # Longitud máxima de cada campo (validate_lengths de BaseLoader)
+    MAX_LENGTHS = {
+        "ktopl": 4,
+        "saknr": 10,
+        "xbilk": 1,
+        "ernam": 12,
+        "gvtyp": 2,
+        "ktoks": 4,
+        "xloev": 1,
+        "xspea": 1,
+        "xspeb": 1,
+        "xspec": 1,
+        "txt50": 50,
+    }
 
     def __init__(self, database: Database):
         self.database = database
@@ -73,34 +87,6 @@ class Ska1Loader(BaseLoader):
             connection.execute(text(sql), records)
 
         LOGGER.info("SKA1 insertion completed successfully")
-
-    def validate_lengths(self, dataframe):
-
-        limits = {
-            "ktopl": 4,
-            "saknr": 10,
-            "xbilk": 1,
-            "ernam": 12,
-            "gvtyp": 2,
-            "ktoks": 4,
-            "xloev": 1,
-            "xspea": 1,
-            "xspeb": 1,
-            "xspec": 1,
-            "txt50": 50,
-        }
-
-        for field, size in limits.items():
-
-            invalid = dataframe[
-                dataframe[field].notna()
-                & (dataframe[field].astype(str).str.len() > size)
-            ]
-
-            if not invalid.empty:
-                LOGGER.error("Field %s exceeds limit %s", field, size)
-                LOGGER.error(invalid[[field]].to_dict())
-                raise ValueError(f"{field} exceeds maximum length {size}")
 
     def transform_dates(self, dataframe):
 

@@ -14,6 +14,22 @@ class Lfa1Loader(BaseLoader):
     Loader responsible for importing LFA1 master data into PostgreSQL.
     """
 
+    # Longitud máxima de cada campo (validate_lengths de BaseLoader)
+    MAX_LENGTHS = {
+        "lifnr": 10,
+        "land1": 3,
+        "name1": 35,
+        "ort01": 35,
+        "pstlz": 10,
+        "regio": 3,
+        "stras": 35,
+        "ernam": 12,
+        "ktokk": 4,
+        "spras": 3,
+        "stcd1": 16,
+        "stceg": 20,
+    }
+
     def __init__(self, database: Database):
         self.database = database
 
@@ -80,42 +96,6 @@ class Lfa1Loader(BaseLoader):
             connection.execute(text(sql), records)
 
         LOGGER.info("LFA1 insertion completed successfully")
-
-    def validate_lengths(self, dataframe: pd.DataFrame):
-
-        limits = {
-            "lifnr": 10,
-            "land1": 3,
-            "name1": 35,
-            "ort01": 35,
-            "pstlz": 10,
-            "regio": 3,
-            "stras": 35,
-            "ernam": 12,
-            "ktokk": 4,
-            "spras": 3,
-            "stcd1": 16,
-            "stceg": 20,
-        }
-
-        for field, size in limits.items():
-
-            invalid = dataframe[
-                dataframe[field].notna()
-                & (dataframe[field].astype(str).str.len() > size)
-            ]
-
-            if not invalid.empty:
-
-                LOGGER.error(
-                    "Field '%s' exceeds maximum length %s",
-                    field,
-                    size,
-                )
-
-                LOGGER.error(invalid[[field]].to_dict())
-
-                raise ValueError(f"{field} exceeds maximum length {size}")
 
     def transform_dates(self, dataframe: pd.DataFrame) -> pd.DataFrame:
 

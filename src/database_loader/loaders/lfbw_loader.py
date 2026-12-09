@@ -14,6 +14,21 @@ class LfbwLoader(BaseLoader):
     Loader responsible for importing LFBW master data into PostgreSQL.
     """
 
+    # Longitud máxima de cada campo (validate_lengths de BaseLoader)
+    MAX_LENGTHS = {
+        "lifnr": 10,
+        "bukrs": 4,
+        "witht": 2,
+        "wt_withcd": 2,
+        "wt_subjct": 2,
+        "wt_exdf": 8,
+        "wt_exdt": 8,
+        "wt_wtexm": 15,
+        "wt_exrs": 2,
+        "wt_wtstcd": 16,
+        "wt_withtr": 2,
+    }
+
     def __init__(self, database: Database):
         self.database = database
 
@@ -74,38 +89,3 @@ class LfbwLoader(BaseLoader):
             connection.execute(text(sql), records)
 
         LOGGER.info("LFBW insertion completed successfully")
-
-    def validate_lengths(self, dataframe: pd.DataFrame):
-
-        limits = {
-            "lifnr": 10,
-            "bukrs": 4,
-            "witht": 2,
-            "wt_withcd": 2,
-            "wt_subjct": 2,
-            "wt_exdf": 8,
-            "wt_exdt": 8,
-            "wt_wtexm": 15,
-            "wt_exrs": 2,
-            "wt_wtstcd": 16,
-            "wt_withtr": 2,
-        }
-
-        for field, size in limits.items():
-
-            invalid = dataframe[
-                dataframe[field].notna()
-                & (dataframe[field].astype(str).str.len() > size)
-            ]
-
-            if not invalid.empty:
-
-                LOGGER.error(
-                    "Field '%s' exceeds maximum length %s",
-                    field,
-                    size,
-                )
-
-                LOGGER.error(invalid[[field]].to_dict())
-
-                raise ValueError(f"{field} exceeds maximum length {size}")

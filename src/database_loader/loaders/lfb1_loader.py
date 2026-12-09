@@ -14,6 +14,23 @@ class Lfb1Loader(BaseLoader):
     Loader responsible for importing LFB1 master data into PostgreSQL.
     """
 
+    # Longitud máxima de cada campo (validate_lengths de BaseLoader)
+    MAX_LENGTHS = {
+        "lifnr": 10,
+        "bukrs": 4,
+        "pernr": 8,
+        "ernam": 12,
+        "sperr": 1,
+        "loevm": 1,
+        "zuawa": 3,
+        "akont": 10,
+        "zwels": 10,
+        "zahls": 1,
+        "zterm": 4,
+        "qland": 3,
+        "qsskz": 3,
+    }
+
     def __init__(self, database: Database):
         self.database = database
 
@@ -82,43 +99,6 @@ class Lfb1Loader(BaseLoader):
             connection.execute(text(sql), records)
 
         LOGGER.info("LFB1 insertion completed successfully")
-
-    def validate_lengths(self, dataframe: pd.DataFrame):
-
-        limits = {
-            "lifnr": 10,
-            "bukrs": 4,
-            "pernr": 8,
-            "ernam": 12,
-            "sperr": 1,
-            "loevm": 1,
-            "zuawa": 3,
-            "akont": 10,
-            "zwels": 10,
-            "zahls": 1,
-            "zterm": 4,
-            "qland": 3,
-            "qsskz": 3,
-        }
-
-        for field, size in limits.items():
-
-            invalid = dataframe[
-                dataframe[field].notna()
-                & (dataframe[field].astype(str).str.len() > size)
-            ]
-
-            if not invalid.empty:
-
-                LOGGER.error(
-                    "Field '%s' exceeds maximum length %s",
-                    field,
-                    size,
-                )
-
-                LOGGER.error(invalid[[field]].to_dict())
-
-                raise ValueError(f"{field} exceeds maximum length {size}")
 
     def transform_dates(self, dataframe: pd.DataFrame) -> pd.DataFrame:
 
