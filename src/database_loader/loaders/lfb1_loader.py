@@ -1,5 +1,4 @@
 import pandas as pd
-from config.database import DB_SCHEMA
 from database.connection import Database
 from loaders.base_loader import BaseLoader
 from logger.logger import Logger
@@ -13,6 +12,28 @@ class Lfb1Loader(BaseLoader):
     """
     Loader responsible for importing LFB1 master data into PostgreSQL.
     """
+
+    # Tabla destino del upsert (upsert_sql de BaseLoader)
+    TABLE_NAME = "lfb1"
+    # Columnas del INSERT, en orden
+    UPSERT_COLUMNS = (
+        "lifnr",
+        "bukrs",
+        "pernr",
+        "erdat",
+        "ernam",
+        "sperr",
+        "loevm",
+        "zuawa",
+        "akont",
+        "zwels",
+        "zahls",
+        "zterm",
+        "qland",
+        "qsskz",
+    )
+    # Clave del ON CONFLICT: el resto de columnas se actualiza
+    CONFLICT_KEY = ("lifnr", "bukrs")
 
     # Longitud máxima de cada campo (validate_lengths de BaseLoader)
     MAX_LENGTHS = {
@@ -50,53 +71,7 @@ class Lfb1Loader(BaseLoader):
 
         LOGGER.info("Preparing LFB1 insertion. Records: %s", len(records))
 
-        sql = f"""
-            INSERT INTO {DB_SCHEMA}.lfb1 (
-                lifnr,
-                bukrs,
-                pernr,
-                erdat,
-                ernam,
-                sperr,
-                loevm,
-                zuawa,
-                akont,
-                zwels,
-                zahls,
-                zterm,
-                qland,
-                qsskz
-            )
-            VALUES (
-                :lifnr,
-                :bukrs,
-                :pernr,
-                :erdat,
-                :ernam,
-                :sperr,
-                :loevm,
-                :zuawa,
-                :akont,
-                :zwels,
-                :zahls,
-                :zterm,
-                :qland,
-                :qsskz
-            )
-            ON CONFLICT (lifnr, bukrs) DO UPDATE SET
-                pernr = EXCLUDED.pernr,
-                erdat = EXCLUDED.erdat,
-                ernam = EXCLUDED.ernam,
-                sperr = EXCLUDED.sperr,
-                loevm = EXCLUDED.loevm,
-                zuawa = EXCLUDED.zuawa,
-                akont = EXCLUDED.akont,
-                zwels = EXCLUDED.zwels,
-                zahls = EXCLUDED.zahls,
-                zterm = EXCLUDED.zterm,
-                qland = EXCLUDED.qland,
-                qsskz = EXCLUDED.qsskz
-        """
+        sql = self.upsert_sql()
 
         with self.database.engine.begin() as connection:
             connection.execute(text(sql), records)

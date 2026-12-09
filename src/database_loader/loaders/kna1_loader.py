@@ -1,4 +1,3 @@
-from config.database import DB_SCHEMA
 from database.connection import Database
 from loaders.base_loader import BaseLoader
 from logger.logger import Logger
@@ -15,6 +14,35 @@ class Kna1Loader(BaseLoader):
     This loader transforms Excel data according to the KNA1 field mapping
     and inserts the resulting records into the target database table.
     """
+
+    # Tabla destino del upsert (upsert_sql de BaseLoader)
+    TABLE_NAME = "kna1"
+    # Columnas del INSERT, en orden
+    UPSERT_COLUMNS = (
+        "kunnr",
+        "land1",
+        "name1",
+        "ort01",
+        "pstlz",
+        "regio",
+        "aufsd",
+        "sortl",
+        "stras",
+        "telf1",
+        "name2",
+        "anred",
+        "erdat",
+        "ernam",
+        "ktokd",
+        "faksd",
+        "spras",
+        "stcd1",
+        "kokrs",
+        "stceg",
+        "stcd5",
+    )
+    # Clave del ON CONFLICT: el resto de columnas se actualiza
+    CONFLICT_KEY = ("kunnr",)
 
     # Longitud máxima de cada campo (validate_lengths de BaseLoader)
     MAX_LENGTHS = {
@@ -73,75 +101,7 @@ class Kna1Loader(BaseLoader):
 
         LOGGER.info("Preparing KNA1 insertion. Records: %s", len(records))
 
-        sql = f"""
-                INSERT INTO {DB_SCHEMA}.kna1 (
-                    kunnr,
-                    land1,
-                    name1,
-                    ort01,
-                    pstlz,
-                    regio,
-                    aufsd,
-                    sortl,
-                    stras,
-                    telf1,
-                    name2,
-                    anred,
-                    erdat,
-                    ernam,
-                    ktokd,
-                    faksd,
-                    spras,
-                    stcd1,
-                    kokrs,
-                    stceg,
-                    stcd5
-                )
-                VALUES (
-                    :kunnr,
-                    :land1,
-                    :name1,
-                    :ort01,
-                    :pstlz,
-                    :regio,
-                    :aufsd,
-                    :sortl,
-                    :stras,
-                    :telf1,
-                    :name2,
-                    :anred,
-                    :erdat,
-                    :ernam,
-                    :ktokd,
-                    :faksd,
-                    :spras,
-                    :stcd1,
-                    :kokrs,
-                    :stceg,
-                    :stcd5
-                )
-                ON CONFLICT (kunnr) DO UPDATE SET
-                    land1 = EXCLUDED.land1,
-                    name1 = EXCLUDED.name1,
-                    ort01 = EXCLUDED.ort01,
-                    pstlz = EXCLUDED.pstlz,
-                    regio = EXCLUDED.regio,
-                    aufsd = EXCLUDED.aufsd,
-                    sortl = EXCLUDED.sortl,
-                    stras = EXCLUDED.stras,
-                    telf1 = EXCLUDED.telf1,
-                    name2 = EXCLUDED.name2,
-                    anred = EXCLUDED.anred,
-                    erdat = EXCLUDED.erdat,
-                    ernam = EXCLUDED.ernam,
-                    ktokd = EXCLUDED.ktokd,
-                    faksd = EXCLUDED.faksd,
-                    spras = EXCLUDED.spras,
-                    stcd1 = EXCLUDED.stcd1,
-                    kokrs = EXCLUDED.kokrs,
-                    stceg = EXCLUDED.stceg,
-                    stcd5 = EXCLUDED.stcd5
-            """
+        sql = self.upsert_sql()
 
         with self.database.engine.begin() as connection:
 

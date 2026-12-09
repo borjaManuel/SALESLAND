@@ -1,5 +1,4 @@
 import pandas as pd
-from config.database import DB_SCHEMA
 from database.connection import Database
 from loaders.base_loader import BaseLoader
 from logger.logger import Logger
@@ -16,6 +15,18 @@ class IndicadorIvaLoader(BaseLoader):
     The loader transforms the Excel column names into the database
     column names and performs an upsert based on the VAT indicator.
     """
+
+    # Tabla destino del upsert (upsert_sql de BaseLoader)
+    TABLE_NAME = "indicador_iva"
+    # Columnas del INSERT, en orden
+    UPSERT_COLUMNS = (
+        "indicadores_iva",
+        "tasa",
+        "tipo",
+        "prorrata",
+    )
+    # Clave del ON CONFLICT: el resto de columnas se actualiza
+    CONFLICT_KEY = ("indicadores_iva",)
 
     # Longitud máxima de cada campo (validate_lengths de BaseLoader)
     MAX_LENGTHS = {
@@ -69,24 +80,7 @@ class IndicadorIvaLoader(BaseLoader):
 
         records = dataframe.to_dict(orient="records")
 
-        sql = f"""
-            INSERT INTO {DB_SCHEMA}.indicador_iva (
-                indicadores_iva,
-                tasa,
-                tipo,
-                prorrata
-            )
-            VALUES (
-                :indicadores_iva,
-                :tasa,
-                :tipo,
-                :prorrata
-            )
-            ON CONFLICT (indicadores_iva) DO UPDATE SET
-                tasa = EXCLUDED.tasa,
-                tipo = EXCLUDED.tipo,
-                prorrata = EXCLUDED.prorrata
-        """
+        sql = self.upsert_sql()
 
         with self.database.engine.begin() as connection:
 

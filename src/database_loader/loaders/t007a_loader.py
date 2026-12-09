@@ -1,4 +1,3 @@
-from config.database import DB_SCHEMA
 from database.connection import Database
 from loaders.base_loader import BaseLoader
 from logger.logger import Logger
@@ -9,6 +8,19 @@ LOGGER = Logger.get_logger(__name__)
 
 
 class T007aLoader(BaseLoader):
+    # Tabla destino del upsert (upsert_sql de BaseLoader)
+    TABLE_NAME = "t007a"
+    # Columnas del INSERT, en orden
+    UPSERT_COLUMNS = (
+        "kalsm",
+        "mwskz",
+        "mwskt",
+        "egbld",
+        "text1",
+    )
+    # Clave del ON CONFLICT: el resto de columnas se actualiza
+    CONFLICT_KEY = ("kalsm", "mwskz")
+
     # Longitud máxima de cada campo (validate_lengths de BaseLoader)
     MAX_LENGTHS = {
         "kalsm": 6,
@@ -33,26 +45,7 @@ class T007aLoader(BaseLoader):
 
         LOGGER.info("Preparing T007A insertion. Records: %s", len(records))
 
-        sql = f"""
-            INSERT INTO {DB_SCHEMA}.t007a (
-                kalsm,
-                mwskz,
-                mwskt,
-                egbld,
-                text1
-            )
-            VALUES (
-                :kalsm,
-                :mwskz,
-                :mwskt,
-                :egbld,
-                :text1
-            )
-            ON CONFLICT (kalsm, mwskz) DO UPDATE SET
-                mwskt = EXCLUDED.mwskt,
-                egbld = EXCLUDED.egbld,
-                text1 = EXCLUDED.text1
-        """
+        sql = self.upsert_sql()
 
         with self.database.engine.begin() as connection:
             connection.execute(text(sql), records)

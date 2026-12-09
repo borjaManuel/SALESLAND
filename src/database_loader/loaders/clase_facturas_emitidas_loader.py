@@ -1,5 +1,4 @@
 import pandas as pd
-from config.database import DB_SCHEMA
 from database.connection import Database
 from loaders.base_loader import BaseLoader
 from logger.logger import Logger
@@ -16,6 +15,16 @@ class ClaseFacturasEmitidasLoader(BaseLoader):
     The loader transforms the Excel column names into the database column
     names and performs an upsert based on the PEP.
     """
+
+    # Tabla destino del upsert (upsert_sql de BaseLoader)
+    TABLE_NAME = "clase_facturas_emitidas"
+    # Columnas del INSERT, en orden
+    UPSERT_COLUMNS = (
+        "pep",
+        "clase_factura",
+    )
+    # Clave del ON CONFLICT: el resto de columnas se actualiza
+    CONFLICT_KEY = ("pep",)
 
     # Longitud máxima de cada campo (validate_lengths de BaseLoader)
     MAX_LENGTHS = {
@@ -63,18 +72,7 @@ class ClaseFacturasEmitidasLoader(BaseLoader):
 
         records = dataframe.to_dict(orient="records")
 
-        sql = f"""
-            INSERT INTO {DB_SCHEMA}.clase_facturas_emitidas (
-                pep,
-                clase_factura
-            )
-            VALUES (
-                :pep,
-                :clase_factura
-            )
-            ON CONFLICT (pep) DO UPDATE SET
-                clase_factura = EXCLUDED.clase_factura
-        """
+        sql = self.upsert_sql()
 
         with self.database.engine.begin() as connection:
 

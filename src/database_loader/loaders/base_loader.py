@@ -1,5 +1,6 @@
 import pandas as pd
 
+from config.database import DB_SCHEMA
 from logger.logger import Logger
 
 LOGGER = Logger.get_logger(__name__)
@@ -13,6 +14,11 @@ class BaseLoader:
     extended by specific loaders to process and prepare data before
     loading it into the target database.
     """
+
+    # Tabla destino (sin esquema), columnas del INSERT y clave del ON CONFLICT: cada loader define las suyas
+    TABLE_NAME = ""
+    UPSERT_COLUMNS: tuple[str, ...] = ()
+    CONFLICT_KEY: tuple[str, ...] = ()
 
     # Longitud máxima de cada campo: cada loader define la suya
     MAX_LENGTHS: dict[str, int] = {}
@@ -46,6 +52,37 @@ class BaseLoader:
         dataframe = dataframe[list(mapping.values())]
 
         return dataframe[list(mapping.values())]
+
+    def upsert_sql(self) -> str:
+        """
+        Builds the INSERT ... ON CONFLICT DO UPDATE statement of the loader.
+
+        Every column of UPSERT_COLUMNS is inserted from the parameter of the same name
+        (:column); on conflict with CONFLICT_KEY, every column that is not part of the key
+        is updated with the new value (EXCLUDED.column).
+
+        Returns:
+            str: Upsert statement for TABLE_NAME in DB_SCHEMA.
+
+        Raises:
+            ValueError: When the key is not among the columns or no column would be updated.
+        """
+        missing = [column for column in self.CONFLICT_KEY if column not in self.UPSERT_COLUMNS]
+        updated = [column for column in self.UPSERT_COLUMNS if column not in self.CONFLICT_KEY]
+
+        # Protección ante una configuración incoherente del loader
+        if missing or not updated:
+            raise ValueError(f"Invalid upsert configuration for table {self.TABLE_NAME}")
+
+        columns = ",\n    ".join(self.UPSERT_COLUMNS)
+        values = ",\n    ".join(f":{column}" for column in self.UPSERT_COLUMNS)
+        updates = ",\n    ".join(f"{column} = EXCLUDED.{column}" for column in updated)
+
+        return (
+            f"INSERT INTO {DB_SCHEMA}.{self.TABLE_NAME} (\n    {columns}\n)\n"
+            f"VALUES (\n    {values}\n)\n"
+            f"ON CONFLICT ({', '.join(self.CONFLICT_KEY)}) DO UPDATE SET\n    {updates}"
+        )
 
     def nulls_to_none(self, dataframe: pd.DataFrame) -> pd.DataFrame:
         """

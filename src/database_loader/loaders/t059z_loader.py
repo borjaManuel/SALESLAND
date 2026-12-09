@@ -1,5 +1,4 @@
 import pandas as pd
-from config.database import DB_SCHEMA
 from database.connection import Database
 from loaders.base_loader import BaseLoader
 from logger.logger import Logger
@@ -10,6 +9,20 @@ LOGGER = Logger.get_logger(__name__)
 
 
 class T059zLoader(BaseLoader):
+    # Tabla destino del upsert (upsert_sql de BaseLoader)
+    TABLE_NAME = "t059z"
+    # Columnas del INSERT, en orden
+    UPSERT_COLUMNS = (
+        "land1",
+        "witht",
+        "wt_withcd",
+        "text40",
+        "wt_qsbase",
+        "wt_wtreci",
+    )
+    # Clave del ON CONFLICT: el resto de columnas se actualiza
+    CONFLICT_KEY = ("land1", "witht", "wt_withcd")
+
     # Longitud máxima de cada campo (validate_lengths de BaseLoader)
     MAX_LENGTHS = {
         "land1": 3,
@@ -35,28 +48,7 @@ class T059zLoader(BaseLoader):
 
         LOGGER.info("Preparing T059Z insertion. Records: %s", len(records))
 
-        sql = f"""
-            INSERT INTO {DB_SCHEMA}.t059z (
-                land1,
-                witht,
-                wt_withcd,
-                text40,
-                wt_qsbase,
-                wt_wtreci
-            )
-            VALUES (
-                :land1,
-                :witht,
-                :wt_withcd,
-                :text40,
-                :wt_qsbase,
-                :wt_wtreci
-            )
-            ON CONFLICT (land1, witht, wt_withcd) DO UPDATE SET
-                text40 = EXCLUDED.text40,
-                wt_qsbase = EXCLUDED.wt_qsbase,
-                wt_wtreci = EXCLUDED.wt_wtreci
-        """
+        sql = self.upsert_sql()
 
         with self.database.engine.begin() as connection:
             connection.execute(text(sql), records)

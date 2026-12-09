@@ -1,5 +1,4 @@
 import pandas as pd
-from config.database import DB_SCHEMA
 from database.connection import Database
 from loaders.base_loader import BaseLoader
 from logger.logger import Logger
@@ -13,6 +12,26 @@ class LfbwLoader(BaseLoader):
     """
     Loader responsible for importing LFBW master data into PostgreSQL.
     """
+
+    # Tabla destino del upsert (upsert_sql de BaseLoader)
+    TABLE_NAME = "lfbw"
+    # Columnas del INSERT, en orden
+    UPSERT_COLUMNS = (
+        "lifnr",
+        "bukrs",
+        "witht",
+        "wt_withcd",
+        "wt_subjct",
+        "wt_exrt",
+        "wt_exdf",
+        "wt_exdt",
+        "wt_wtexm",
+        "wt_exrs",
+        "wt_wtstcd",
+        "wt_withtr",
+    )
+    # Clave del ON CONFLICT: el resto de columnas se actualiza
+    CONFLICT_KEY = ("lifnr", "bukrs", "witht")
 
     # Longitud máxima de cada campo (validate_lengths de BaseLoader)
     MAX_LENGTHS = {
@@ -44,46 +63,7 @@ class LfbwLoader(BaseLoader):
 
         LOGGER.info("Preparing LFBW insertion. Records: %s", len(records))
 
-        sql = f"""
-            INSERT INTO {DB_SCHEMA}.lfbw (
-                lifnr,
-                bukrs,
-                witht,
-                wt_withcd,
-                wt_subjct,
-                wt_exrt,
-                wt_exdf,
-                wt_exdt,
-                wt_wtexm,
-                wt_exrs,
-                wt_wtstcd,
-                wt_withtr
-            )
-            VALUES (
-                :lifnr,
-                :bukrs,
-                :witht,
-                :wt_withcd,
-                :wt_subjct,
-                :wt_exrt,
-                :wt_exdf,
-                :wt_exdt,
-                :wt_wtexm,
-                :wt_exrs,
-                :wt_wtstcd,
-                :wt_withtr
-            )
-            ON CONFLICT (lifnr, bukrs, witht) DO UPDATE SET
-                wt_withcd = EXCLUDED.wt_withcd,
-                wt_subjct = EXCLUDED.wt_subjct,
-                wt_exrt = EXCLUDED.wt_exrt,
-                wt_exdf = EXCLUDED.wt_exdf,
-                wt_exdt = EXCLUDED.wt_exdt,
-                wt_wtexm = EXCLUDED.wt_wtexm,
-                wt_exrs = EXCLUDED.wt_exrs,
-                wt_wtstcd = EXCLUDED.wt_wtstcd,
-                wt_withtr = EXCLUDED.wt_withtr
-        """
+        sql = self.upsert_sql()
 
         with self.database.engine.begin() as connection:
             connection.execute(text(sql), records)

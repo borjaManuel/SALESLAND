@@ -1,6 +1,5 @@
 from datetime import date, datetime
 
-from config.database import DB_SCHEMA
 from database.connection import Database
 from loaders.base_loader import BaseLoader
 from logger.logger import Logger
@@ -11,6 +10,21 @@ LOGGER = Logger.get_logger(__name__)
 
 
 class ProjLoader(BaseLoader):
+    # Tabla destino del upsert (upsert_sql de BaseLoader)
+    TABLE_NAME = "proj"
+    # Columnas del INSERT, en orden
+    UPSERT_COLUMNS = (
+        "pspid",
+        "post1",
+        "vbukr",
+        "waers",
+        "plfaz",
+        "plsez",
+        "profl",
+    )
+    # Clave del ON CONFLICT: el resto de columnas se actualiza
+    CONFLICT_KEY = ("pspid",)
+
     # Longitud máxima de cada campo (validate_lengths de BaseLoader)
     MAX_LENGTHS = {
         "pspid": 24,
@@ -42,33 +56,7 @@ class ProjLoader(BaseLoader):
 
         LOGGER.info("Preparing PROJ insertion. Records: %s", len(records))
 
-        sql = f"""
-            INSERT INTO {DB_SCHEMA}.proj (
-                pspid,
-                post1,
-                vbukr,
-                waers,
-                plfaz,
-                plsez,
-                profl
-            )
-            VALUES (
-                :pspid,
-                :post1,
-                :vbukr,
-                :waers,
-                :plfaz,
-                :plsez,
-                :profl
-            )
-            ON CONFLICT (pspid) DO UPDATE SET
-                post1 = EXCLUDED.post1,
-                vbukr = EXCLUDED.vbukr,
-                waers = EXCLUDED.waers,
-                plfaz = EXCLUDED.plfaz,
-                plsez = EXCLUDED.plsez,
-                profl = EXCLUDED.profl
-        """
+        sql = self.upsert_sql()
 
         with self.database.engine.begin() as connection:
             connection.execute(text(sql), records)

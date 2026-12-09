@@ -1,5 +1,4 @@
 import pandas as pd
-from config.database import DB_SCHEMA
 from database.connection import Database
 from loaders.base_loader import BaseLoader
 from logger.logger import Logger
@@ -16,6 +15,23 @@ class Knb1Loader(BaseLoader):
     This loader transforms Excel data according to the KNB1 field mapping
     and inserts the resulting records into the target database table.
     """
+
+    # Tabla destino del upsert (upsert_sql de BaseLoader)
+    TABLE_NAME = "knb1"
+    # Columnas del INSERT, en orden
+    UPSERT_COLUMNS = (
+        "kunnr",
+        "bukrs",
+        "akont",
+        "zwels",
+        "zterm",
+        "ernam",
+        "sperr",
+        "loevm",
+        "erdat",
+    )
+    # Clave del ON CONFLICT: el resto de columnas se actualiza
+    CONFLICT_KEY = ("kunnr", "bukrs")
 
     # Longitud máxima de cada campo (validate_lengths de BaseLoader)
     MAX_LENGTHS = {
@@ -54,38 +70,7 @@ class Knb1Loader(BaseLoader):
 
         LOGGER.info("Preparing KNB1 insertion. Records: %s", len(records))
 
-        sql = f"""
-            INSERT INTO {DB_SCHEMA}.knb1 (
-                kunnr,
-                bukrs,
-                akont,
-                zwels,
-                zterm,
-                ernam,
-                sperr,
-                loevm,
-                erdat
-            )
-            VALUES (
-                :kunnr,
-                :bukrs,
-                :akont,
-                :zwels,
-                :zterm,
-                :ernam,
-                :sperr,
-                :loevm,
-                :erdat
-            )
-            ON CONFLICT (kunnr, bukrs) DO UPDATE SET
-                akont = EXCLUDED.akont,
-                zwels = EXCLUDED.zwels,
-                zterm = EXCLUDED.zterm,
-                ernam = EXCLUDED.ernam,
-                sperr = EXCLUDED.sperr,
-                loevm = EXCLUDED.loevm,
-                erdat = EXCLUDED.erdat
-        """
+        sql = self.upsert_sql()
 
         with self.database.engine.begin() as connection:
             connection.execute(text(sql), records)

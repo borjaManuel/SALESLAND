@@ -1,4 +1,3 @@
-from config.database import DB_SCHEMA
 from database.connection import Database
 from loaders.base_loader import BaseLoader
 from logger.logger import Logger
@@ -12,6 +11,20 @@ class AnlaLoader(BaseLoader):
     """
     Loader responsible for importing ANLA fixed assets data.
     """
+
+    # Tabla destino del upsert (upsert_sql de BaseLoader)
+    TABLE_NAME = "anla"
+    # Columnas del INSERT, en orden
+    UPSERT_COLUMNS = (
+        "bukrs",
+        "anln1",
+        "anln2",
+        "anlkl",
+        "txt50",
+        "erdat",
+    )
+    # Clave del ON CONFLICT: el resto de columnas se actualiza
+    CONFLICT_KEY = ("anln1", "anln2")
 
     # Longitud máxima de cada campo (validate_lengths de BaseLoader)
     MAX_LENGTHS = {
@@ -42,30 +55,7 @@ class AnlaLoader(BaseLoader):
 
         LOGGER.info("Preparing ANLA insertion. Records: %s", len(records))
 
-        sql = f"""
-
-        INSERT INTO {DB_SCHEMA}.anla (
-            bukrs,
-            anln1,
-            anln2,
-            anlkl,
-            txt50,
-            erdat
-        )
-        VALUES (
-            :bukrs,
-            :anln1,
-            :anln2,
-            :anlkl,
-            :txt50,
-            :erdat
-        )
-        ON CONFLICT (anln1, anln2) DO UPDATE SET
-            bukrs = EXCLUDED.bukrs,
-            anlkl = EXCLUDED.anlkl,
-            txt50 = EXCLUDED.txt50,
-            erdat = EXCLUDED.erdat
-        """
+        sql = self.upsert_sql()
 
         with self.database.engine.begin() as connection:
 

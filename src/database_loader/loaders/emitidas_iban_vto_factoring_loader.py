@@ -1,5 +1,4 @@
 import pandas as pd
-from config.database import DB_SCHEMA
 from database.connection import Database
 from loaders.base_loader import BaseLoader
 from logger.logger import Logger
@@ -16,6 +15,19 @@ class EmitidasIbanVTOFactoringLoader(BaseLoader):
     The loader transforms the Excel column names into the database column
     names and performs an upsert based on the customer code.
     """
+
+    # Tabla destino del upsert (upsert_sql de BaseLoader)
+    TABLE_NAME = "emitidas_iban_vto_factoring"
+    # Columnas del INSERT, en orden
+    UPSERT_COLUMNS = (
+        "codigo",
+        "cliente",
+        "vencimiento",
+        "iban",
+        "factoring",
+    )
+    # Clave del ON CONFLICT: el resto de columnas se actualiza
+    CONFLICT_KEY = ("codigo",)
 
     # Longitud máxima de cada campo (validate_lengths de BaseLoader)
     MAX_LENGTHS = {
@@ -70,27 +82,7 @@ class EmitidasIbanVTOFactoringLoader(BaseLoader):
 
         records = dataframe.to_dict(orient="records")
 
-        sql = f"""
-            INSERT INTO {DB_SCHEMA}.emitidas_iban_vto_factoring (
-                codigo,
-                cliente,
-                vencimiento,
-                iban,
-                factoring
-            )
-            VALUES (
-                :codigo,
-                :cliente,
-                :vencimiento,
-                :iban,
-                :factoring
-            )
-            ON CONFLICT (codigo) DO UPDATE SET
-                cliente = EXCLUDED.cliente,
-                vencimiento = EXCLUDED.vencimiento,
-                iban = EXCLUDED.iban,
-                factoring = EXCLUDED.factoring
-        """
+        sql = self.upsert_sql()
 
         with self.database.engine.begin() as connection:
 

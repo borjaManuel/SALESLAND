@@ -1,4 +1,3 @@
-from config.database import DB_SCHEMA
 from database.connection import Database
 from loaders.base_loader import BaseLoader
 from logger.logger import Logger
@@ -9,6 +8,26 @@ LOGGER = Logger.get_logger(__name__)
 
 
 class Ska1Loader(BaseLoader):
+    # Tabla destino del upsert (upsert_sql de BaseLoader)
+    TABLE_NAME = "ska1"
+    # Columnas del INSERT, en orden
+    UPSERT_COLUMNS = (
+        "ktopl",
+        "saknr",
+        "xbilk",
+        "erdat",
+        "ernam",
+        "gvtyp",
+        "ktoks",
+        "xloev",
+        "xspea",
+        "xspeb",
+        "xspec",
+        "txt50",
+    )
+    # Clave del ON CONFLICT: el resto de columnas se actualiza
+    CONFLICT_KEY = ("ktopl", "saknr")
+
     # Longitud máxima de cada campo (validate_lengths de BaseLoader)
     MAX_LENGTHS = {
         "ktopl": 4,
@@ -45,47 +64,7 @@ class Ska1Loader(BaseLoader):
 
         LOGGER.info("Preparing SKA1 insertion. Records: %s", len(records))
 
-        sql = f"""
-            INSERT INTO {DB_SCHEMA}.ska1 (
-                ktopl,
-                saknr,
-                xbilk,
-                erdat,
-                ernam,
-                gvtyp,
-                ktoks,
-                xloev,
-                xspea,
-                xspeb,
-                xspec,
-                txt50
-            )
-            VALUES (
-                :ktopl,
-                :saknr,
-                :xbilk,
-                :erdat,
-                :ernam,
-                :gvtyp,
-                :ktoks,
-                :xloev,
-                :xspea,
-                :xspeb,
-                :xspec,
-                :txt50
-            )
-            ON CONFLICT (ktopl, saknr) DO UPDATE SET
-                xbilk = EXCLUDED.xbilk,
-                erdat = EXCLUDED.erdat,
-                ernam = EXCLUDED.ernam,
-                gvtyp = EXCLUDED.gvtyp,
-                ktoks = EXCLUDED.ktoks,
-                xloev = EXCLUDED.xloev,
-                xspea = EXCLUDED.xspea,
-                xspeb = EXCLUDED.xspeb,
-                xspec = EXCLUDED.xspec,
-                txt50 = EXCLUDED.txt50
-        """
+        sql = self.upsert_sql()
 
         with self.database.engine.begin() as connection:
             connection.execute(text(sql), records)

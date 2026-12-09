@@ -1,4 +1,3 @@
-from config.database import DB_SCHEMA
 from database.connection import Database
 from loaders.base_loader import BaseLoader
 from logger.logger import Logger
@@ -12,6 +11,18 @@ class VisaLoader(BaseLoader):
     """
     Loader responsible for importing Visa data.
     """
+
+    # Tabla destino del upsert (upsert_sql de BaseLoader)
+    TABLE_NAME = "excell_visa"
+    # Columnas del INSERT, en orden
+    UPSERT_COLUMNS = (
+        "factura",
+        "cuenta_contable",
+        "pep",
+        "numero_lote",
+    )
+    # Clave del ON CONFLICT: el resto de columnas se actualiza
+    CONFLICT_KEY = ("factura", "numero_lote")
 
     def __init__(self, database: Database):
         self.database = database
@@ -38,24 +49,7 @@ class VisaLoader(BaseLoader):
 
         self.validate_lengths(dataframe)
 
-        sql = f"""
-
-        INSERT INTO {DB_SCHEMA}.excell_visa (
-            factura,
-            cuenta_contable,
-            pep,
-            numero_lote
-        )
-        VALUES (
-            :factura,
-            :cuenta_contable,
-            :pep,
-            :numero_lote
-        )
-        ON CONFLICT (factura, numero_lote) DO UPDATE SET
-            cuenta_contable = EXCLUDED.cuenta_contable,
-            pep = EXCLUDED.pep
-        """
+        sql = self.upsert_sql()
 
         with self.database.engine.begin() as connection:
             dataframe["numero_lote"] = numero_lote

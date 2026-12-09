@@ -1,5 +1,4 @@
 import pandas as pd
-from config.database import DB_SCHEMA
 from database.connection import Database
 from loaders.base_loader import BaseLoader
 from logger.logger import Logger
@@ -16,6 +15,16 @@ class ContrapartidaClientesLoader(BaseLoader):
     The loader transforms the Excel column names into the database column
     names and performs an upsert based on the invoice class.
     """
+
+    # Tabla destino del upsert (upsert_sql de BaseLoader)
+    TABLE_NAME = "contrapartida_clientes"
+    # Columnas del INSERT, en orden
+    UPSERT_COLUMNS = (
+        "clase_factura",
+        "cuenta_contable",
+    )
+    # Clave del ON CONFLICT: el resto de columnas se actualiza
+    CONFLICT_KEY = ("clase_factura",)
 
     # Longitud máxima de cada campo (validate_lengths de BaseLoader)
     MAX_LENGTHS = {
@@ -63,18 +72,7 @@ class ContrapartidaClientesLoader(BaseLoader):
 
         records = dataframe.to_dict(orient="records")
 
-        sql = f"""
-            INSERT INTO {DB_SCHEMA}.contrapartida_clientes (
-                clase_factura,
-                cuenta_contable
-            )
-            VALUES (
-                :clase_factura,
-                :cuenta_contable
-            )
-            ON CONFLICT (clase_factura) DO UPDATE SET
-                cuenta_contable = EXCLUDED.cuenta_contable
-        """
+        sql = self.upsert_sql()
 
         with self.database.engine.begin() as connection:
 

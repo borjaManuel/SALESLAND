@@ -1,5 +1,4 @@
 import pandas as pd
-from config.database import DB_SCHEMA
 from database.connection import Database
 from loaders.base_loader import BaseLoader
 from logger.logger import Logger
@@ -13,6 +12,27 @@ class Lfa1Loader(BaseLoader):
     """
     Loader responsible for importing LFA1 master data into PostgreSQL.
     """
+
+    # Tabla destino del upsert (upsert_sql de BaseLoader)
+    TABLE_NAME = "lfa1"
+    # Columnas del INSERT, en orden
+    UPSERT_COLUMNS = (
+        "lifnr",
+        "land1",
+        "name1",
+        "ort01",
+        "pstlz",
+        "regio",
+        "stras",
+        "erdat",
+        "ernam",
+        "ktokk",
+        "spras",
+        "stcd1",
+        "stceg",
+    )
+    # Clave del ON CONFLICT: el resto de columnas se actualiza
+    CONFLICT_KEY = ("lifnr",)
 
     # Longitud máxima de cada campo (validate_lengths de BaseLoader)
     MAX_LENGTHS = {
@@ -49,51 +69,7 @@ class Lfa1Loader(BaseLoader):
 
         LOGGER.info("Preparing LFA1 insertion. Records: %s", len(records))
 
-        sql = f"""
-            INSERT INTO {DB_SCHEMA}.lfa1 (
-                lifnr,
-                land1,
-                name1,
-                ort01,
-                pstlz,
-                regio,
-                stras,
-                erdat,
-                ernam,
-                ktokk,
-                spras,
-                stcd1,
-                stceg
-            )
-            VALUES (
-                :lifnr,
-                :land1,
-                :name1,
-                :ort01,
-                :pstlz,
-                :regio,
-                :stras,
-                :erdat,
-                :ernam,
-                :ktokk,
-                :spras,
-                :stcd1,
-                :stceg
-            )
-            ON CONFLICT (lifnr) DO UPDATE SET
-                land1 = EXCLUDED.land1,
-                name1 = EXCLUDED.name1,
-                ort01 = EXCLUDED.ort01,
-                pstlz = EXCLUDED.pstlz,
-                regio = EXCLUDED.regio,
-                stras = EXCLUDED.stras,
-                erdat = EXCLUDED.erdat,
-                ernam = EXCLUDED.ernam,
-                ktokk = EXCLUDED.ktokk,
-                spras = EXCLUDED.spras,
-                stcd1 = EXCLUDED.stcd1,
-                stceg = EXCLUDED.stceg
-        """
+        sql = self.upsert_sql()
 
         with self.database.engine.begin() as connection:
             connection.execute(text(sql), records)
