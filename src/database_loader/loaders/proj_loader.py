@@ -1,5 +1,3 @@
-from datetime import date, datetime
-
 from database.connection import Database
 from loaders.base_loader import BaseLoader
 from logger.logger import Logger
