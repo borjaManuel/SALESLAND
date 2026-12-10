@@ -17,3 +17,12 @@ dependencies = [
 dev = [
     "pytest>=9.2.0",
 ]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src/database_loader", "tests"]
+# Avisos esperados: los escenarios de prueba incluyen fechas en formatos mezclados
+filterwarnings = [
+    "ignore:Parsing dates in:UserWarning",
+    "ignore:Could not infer format:UserWarning",
+]

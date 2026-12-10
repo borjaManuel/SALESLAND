@@ -1,0 +1,833 @@
+{
+ "AnlaLoader": {
+  "CONFLICT_KEY": [
+   "anln1",
+   "anln2"
+  ],
+  "DATES_AS_DATE": false,
+  "DATE_COLUMNS": [
+   "erdat"
+  ],
+  "DATE_DAYFIRST": false,
+  "MAX_LENGTHS": [
+   [
+    "bukrs",
+    4
+   ],
+   [
+    "anln1",
+    12
+   ],
+   [
+    "anln2",
+    4
+   ],
+   [
+    "anlkl",
+    8
+   ],
+   [
+    "txt50",
+    50
+   ]
+  ],
+  "TABLE_NAME": "anla",
+  "UPSERT_COLUMNS": [
+   "bukrs",
+   "anln1",
+   "anln2",
+   "anlkl",
+   "txt50",
+   "erdat"
+  ]
+ },
+ "ClaseFacturasEmitidasLoader": {
+  "CONFLICT_KEY": [
+   "pep"
+  ],
+  "DATES_AS_DATE": false,
+  "DATE_COLUMNS": [],
+  "DATE_DAYFIRST": false,
+  "MAX_LENGTHS": [
+   [
+    "pep",
+    50
+   ],
+   [
+    "clase_factura",
+    50
+   ]
+  ],
+  "TABLE_NAME": "clase_facturas_emitidas",
+  "UPSERT_COLUMNS": [
+   "pep",
+   "clase_factura"
+  ]
+ },
+ "ContrapartidaClientesLoader": {
+  "CONFLICT_KEY": [
+   "clase_factura"
+  ],
+  "DATES_AS_DATE": false,
+  "DATE_COLUMNS": [],
+  "DATE_DAYFIRST": false,
+  "MAX_LENGTHS": [
+   [
+    "clase_factura",
+    50
+   ],
+   [
+    "cuenta_contable",
+    20
+   ]
+  ],
+  "TABLE_NAME": "contrapartida_clientes",
+  "UPSERT_COLUMNS": [
+   "clase_factura",
+   "cuenta_contable"
+  ]
+ },
+ "ContrapartidaProveedoresLoader": {
+  "CONFLICT_KEY": [
+   "numero"
+  ],
+  "DATES_AS_DATE": false,
+  "DATE_COLUMNS": [],
+  "DATE_DAYFIRST": false,
+  "MAX_LENGTHS": [
+   [
+    "numero",
+    10
+   ],
+   [
+    "proveedor",
+    100
+   ],
+   [
+    "cuenta_gasto",
+    20
+   ],
+   [
+    "clase_documento",
+    10
+   ],
+   [
+    "pep",
+    20
+   ]
+  ],
+  "TABLE_NAME": "contrapartida_proveedores",
+  "UPSERT_COLUMNS": [
+   "numero",
+   "proveedor",
+   "cuenta_gasto",
+   "clase_documento",
+   "pep"
+  ]
+ },
+ "EmitidasIbanVTOFactoringLoader": {
+  "CONFLICT_KEY": [
+   "codigo"
+  ],
+  "DATES_AS_DATE": false,
+  "DATE_COLUMNS": [],
+  "DATE_DAYFIRST": false,
+  "MAX_LENGTHS": [
+   [
+    "cliente",
+    150
+   ],
+   [
+    "vencimiento",
+    50
+   ],
+   [
+    "iban",
+    34
+   ]
+  ],
+  "TABLE_NAME": "emitidas_iban_vto_factoring",
+  "UPSERT_COLUMNS": [
+   "codigo",
+   "cliente",
+   "vencimiento",
+   "iban",
+   "factoring"
+  ]
+ },
+ "IndicadorImpuestoLoader": {
+  "CONFLICT_KEY": [
+   "pep"
+  ],
+  "DATES_AS_DATE": false,
+  "DATE_COLUMNS": [],
+  "DATE_DAYFIRST": false,
+  "MAX_LENGTHS": [
+   [
+    "pep",
+    10
+   ],
+   [
+    "literal",
+    100
+   ],
+   [
+    "financiero",
+    2
+   ]
+  ],
+  "TABLE_NAME": "indicador_impuesto",
+  "UPSERT_COLUMNS": [
+   "pep",
+   "literal",
+   "financiero"
+  ]
+ },
+ "IndicadorIvaLoader": {
+  "CONFLICT_KEY": [
+   "indicadores_iva"
+  ],
+  "DATES_AS_DATE": false,
+  "DATE_COLUMNS": [],
+  "DATE_DAYFIRST": false,
+  "MAX_LENGTHS": [
+   [
+    "indicadores_iva",
+    10
+   ],
+   [
+    "tasa",
+    10
+   ],
+   [
+    "tipo",
+    100
+   ],
+   [
+    "prorrata",
+    10
+   ]
+  ],
+  "TABLE_NAME": "indicador_iva",
+  "UPSERT_COLUMNS": [
+   "indicadores_iva",
+   "tasa",
+   "tipo",
+   "prorrata"
+  ]
+ },
+ "Kna1Loader": {
+  "CONFLICT_KEY": [
+   "kunnr"
+  ],
+  "DATES_AS_DATE": false,
+  "DATE_COLUMNS": [
+   "erdat"
+  ],
+  "DATE_DAYFIRST": false,
+  "MAX_LENGTHS": [
+   [
+    "kunnr",
+    10
+   ],
+   [
+    "land1",
+    3
+   ],
+   [
+    "name1",
+    35
+   ],
+   [
+    "ort01",
+    35
+   ],
+   [
+    "pstlz",
+    10
+   ],
+   [
+    "regio",
+    3
+   ],
+   [
+    "aufsd",
+    2
+   ],
+   [
+    "sortl",
+    10
+   ],
+   [
+    "stras",
+    35
+   ],
+   [
+    "telf1",
+    16
+   ],
+   [
+    "name2",
+    35
+   ],
+   [
+    "anred",
+    15
+   ],
+   [
+    "ernam",
+    12
+   ],
+   [
+    "ktokd",
+    4
+   ],
+   [
+    "faksd",
+    2
+   ],
+   [
+    "spras",
+    2
+   ],
+   [
+    "stcd1",
+    16
+   ],
+   [
+    "kokrs",
+    4
+   ],
+   [
+    "stceg",
+    20
+   ],
+   [
+    "stcd5",
+    16
+   ]
+  ],
+  "TABLE_NAME": "kna1",
+  "UPSERT_COLUMNS": [
+   "kunnr",
+   "land1",
+   "name1",
+   "ort01",
+   "pstlz",
+   "regio",
+   "aufsd",
+   "sortl",
+   "stras",
+   "telf1",
+   "name2",
+   "anred",
+   "erdat",
+   "ernam",
+   "ktokd",
+   "faksd",
+   "spras",
+   "stcd1",
+   "kokrs",
+   "stceg",
+   "stcd5"
+  ]
+ },
+ "Knb1Loader": {
+  "CONFLICT_KEY": [
+   "kunnr",
+   "bukrs"
+  ],
+  "DATES_AS_DATE": false,
+  "DATE_COLUMNS": [
+   "erdat"
+  ],
+  "DATE_DAYFIRST": true,
+  "MAX_LENGTHS": [
+   [
+    "kunnr",
+    10
+   ],
+   [
+    "bukrs",
+    4
+   ],
+   [
+    "akont",
+    10
+   ],
+   [
+    "zwels",
+    10
+   ],
+   [
+    "zterm",
+    4
+   ],
+   [
+    "ernam",
+    12
+   ],
+   [
+    "sperr",
+    1
+   ],
+   [
+    "loevm",
+    1
+   ]
+  ],
+  "TABLE_NAME": "knb1",
+  "UPSERT_COLUMNS": [
+   "kunnr",
+   "bukrs",
+   "akont",
+   "zwels",
+   "zterm",
+   "ernam",
+   "sperr",
+   "loevm",
+   "erdat"
+  ]
+ },
+ "Lfa1Loader": {
+  "CONFLICT_KEY": [
+   "lifnr"
+  ],
+  "DATES_AS_DATE": false,
+  "DATE_COLUMNS": [
+   "erdat"
+  ],
+  "DATE_DAYFIRST": false,
+  "MAX_LENGTHS": [
+   [
+    "lifnr",
+    10
+   ],
+   [
+    "land1",
+    3
+   ],
+   [
+    "name1",
+    35
+   ],
+   [
+    "ort01",
+    35
+   ],
+   [
+    "pstlz",
+    10
+   ],
+   [
+    "regio",
+    3
+   ],
+   [
+    "stras",
+    35
+   ],
+   [
+    "ernam",
+    12
+   ],
+   [
+    "ktokk",
+    4
+   ],
+   [
+    "spras",
+    3
+   ],
+   [
+    "stcd1",
+    16
+   ],
+   [
+    "stceg",
+    20
+   ]
+  ],
+  "TABLE_NAME": "lfa1",
+  "UPSERT_COLUMNS": [
+   "lifnr",
+   "land1",
+   "name1",
+   "ort01",
+   "pstlz",
+   "regio",
+   "stras",
+   "erdat",
+   "ernam",
+   "ktokk",
+   "spras",
+   "stcd1",
+   "stceg"
+  ]
+ },
+ "Lfb1Loader": {
+  "CONFLICT_KEY": [
+   "lifnr",
+   "bukrs"
+  ],
+  "DATES_AS_DATE": false,
+  "DATE_COLUMNS": [
+   "erdat"
+  ],
+  "DATE_DAYFIRST": false,
+  "MAX_LENGTHS": [
+   [
+    "lifnr",
+    10
+   ],
+   [
+    "bukrs",
+    4
+   ],
+   [
+    "pernr",
+    8
+   ],
+   [
+    "ernam",
+    12
+   ],
+   [
+    "sperr",
+    1
+   ],
+   [
+    "loevm",
+    1
+   ],
+   [
+    "zuawa",
+    3
+   ],
+   [
+    "akont",
+    10
+   ],
+   [
+    "zwels",
+    10
+   ],
+   [
+    "zahls",
+    1
+   ],
+   [
+    "zterm",
+    4
+   ],
+   [
+    "qland",
+    3
+   ],
+   [
+    "qsskz",
+    3
+   ]
+  ],
+  "TABLE_NAME": "lfb1",
+  "UPSERT_COLUMNS": [
+   "lifnr",
+   "bukrs",
+   "pernr",
+   "erdat",
+   "ernam",
+   "sperr",
+   "loevm",
+   "zuawa",
+   "akont",
+   "zwels",
+   "zahls",
+   "zterm",
+   "qland",
+   "qsskz"
+  ]
+ },
+ "LfbwLoader": {
+  "CONFLICT_KEY": [
+   "lifnr",
+   "bukrs",
+   "witht"
+  ],
+  "DATES_AS_DATE": false,
+  "DATE_COLUMNS": [],
+  "DATE_DAYFIRST": false,
+  "MAX_LENGTHS": [
+   [
+    "lifnr",
+    10
+   ],
+   [
+    "bukrs",
+    4
+   ],
+   [
+    "witht",
+    2
+   ],
+   [
+    "wt_withcd",
+    2
+   ],
+   [
+    "wt_subjct",
+    2
+   ],
+   [
+    "wt_exdf",
+    8
+   ],
+   [
+    "wt_exdt",
+    8
+   ],
+   [
+    "wt_wtexm",
+    15
+   ],
+   [
+    "wt_exrs",
+    2
+   ],
+   [
+    "wt_wtstcd",
+    16
+   ],
+   [
+    "wt_withtr",
+    2
+   ]
+  ],
+  "TABLE_NAME": "lfbw",
+  "UPSERT_COLUMNS": [
+   "lifnr",
+   "bukrs",
+   "witht",
+   "wt_withcd",
+   "wt_subjct",
+   "wt_exrt",
+   "wt_exdf",
+   "wt_exdt",
+   "wt_wtexm",
+   "wt_exrs",
+   "wt_wtstcd",
+   "wt_withtr"
+  ]
+ },
+ "ProjLoader": {
+  "CONFLICT_KEY": [
+   "pspid"
+  ],
+  "DATES_AS_DATE": true,
+  "DATE_COLUMNS": [
+   "plfaz",
+   "plsez"
+  ],
+  "DATE_DAYFIRST": false,
+  "MAX_LENGTHS": [
+   [
+    "pspid",
+    24
+   ],
+   [
+    "post1",
+    40
+   ],
+   [
+    "vbukr",
+    4
+   ],
+   [
+    "waers",
+    5
+   ],
+   [
+    "profl",
+    7
+   ]
+  ],
+  "TABLE_NAME": "proj",
+  "UPSERT_COLUMNS": [
+   "pspid",
+   "post1",
+   "vbukr",
+   "waers",
+   "plfaz",
+   "plsez",
+   "profl"
+  ]
+ },
+ "Ska1Loader": {
+  "CONFLICT_KEY": [
+   "ktopl",
+   "saknr"
+  ],
+  "DATES_AS_DATE": true,
+  "DATE_COLUMNS": [
+   "erdat"
+  ],
+  "DATE_DAYFIRST": false,
+  "MAX_LENGTHS": [
+   [
+    "ktopl",
+    4
+   ],
+   [
+    "saknr",
+    10
+   ],
+   [
+    "xbilk",
+    1
+   ],
+   [
+    "ernam",
+    12
+   ],
+   [
+    "gvtyp",
+    2
+   ],
+   [
+    "ktoks",
+    4
+   ],
+   [
+    "xloev",
+    1
+   ],
+   [
+    "xspea",
+    1
+   ],
+   [
+    "xspeb",
+    1
+   ],
+   [
+    "xspec",
+    1
+   ],
+   [
+    "txt50",
+    50
+   ]
+  ],
+  "TABLE_NAME": "ska1",
+  "UPSERT_COLUMNS": [
+   "ktopl",
+   "saknr",
+   "xbilk",
+   "erdat",
+   "ernam",
+   "gvtyp",
+   "ktoks",
+   "xloev",
+   "xspea",
+   "xspeb",
+   "xspec",
+   "txt50"
+  ]
+ },
+ "T007aLoader": {
+  "CONFLICT_KEY": [
+   "kalsm",
+   "mwskz"
+  ],
+  "DATES_AS_DATE": false,
+  "DATE_COLUMNS": [],
+  "DATE_DAYFIRST": false,
+  "MAX_LENGTHS": [
+   [
+    "kalsm",
+    6
+   ],
+   [
+    "mwskz",
+    2
+   ],
+   [
+    "mwskt",
+    1
+   ],
+   [
+    "egbld",
+    1
+   ],
+   [
+    "text1",
+    50
+   ]
+  ],
+  "TABLE_NAME": "t007a",
+  "UPSERT_COLUMNS": [
+   "kalsm",
+   "mwskz",
+   "mwskt",
+   "egbld",
+   "text1"
+  ]
+ },
+ "T059zLoader": {
+  "CONFLICT_KEY": [
+   "land1",
+   "witht",
+   "wt_withcd"
+  ],
+  "DATES_AS_DATE": false,
+  "DATE_COLUMNS": [],
+  "DATE_DAYFIRST": false,
+  "MAX_LENGTHS": [
+   [
+    "land1",
+    3
+   ],
+   [
+    "witht",
+    2
+   ],
+   [
+    "wt_withcd",
+    2
+   ],
+   [
+    "text40",
+    40
+   ],
+   [
+    "wt_qsbase",
+    3
+   ]
+  ],
+  "TABLE_NAME": "t059z",
+  "UPSERT_COLUMNS": [
+   "land1",
+   "witht",
+   "wt_withcd",
+   "text40",
+   "wt_qsbase",
+   "wt_wtreci"
+  ]
+ },
+ "VisaLoader": {
+  "CONFLICT_KEY": [
+   "factura",
+   "numero_lote"
+  ],
+  "DATES_AS_DATE": false,
+  "DATE_COLUMNS": [],
+  "DATE_DAYFIRST": false,
+  "MAX_LENGTHS": [],
+  "TABLE_NAME": "excell_visa",
+  "UPSERT_COLUMNS": [
+   "factura",
+   "cuenta_contable",
+   "pep",
+   "numero_lote"
+  ]
+ }
+}
