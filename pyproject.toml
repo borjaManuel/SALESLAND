@@ -20,7 +20,7 @@ dev = [
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["src/database_loader", "tests"]
+pythonpath = ["src/database_loader", "tests", "src/outgoing_invoices"]
 # Avisos esperados: los escenarios de prueba incluyen fechas en formatos mezclados
 filterwarnings = [
     "ignore:Parsing dates in:UserWarning",
