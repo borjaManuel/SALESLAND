@@ -246,9 +246,27 @@ def visa_dataframe(column=None, length=None):
 # Límites propios de VISA: valor justo en el límite y un carácter más
 VISA_LENGTH_CASES = [
     (column, length)
-    for column, limit in (("factura", 50), ("cuenta_contable", 20), ("pep", 20))
+    for column, limit in (("factura", 50), ("cuenta_contable", 20), ("pep", 20), ("texto", 50))
     for length in (limit, limit + 1)
 ]
+
+
+def visa_dataframe_without_texto():
+    """
+    Returns:
+        pd.DataFrame: Three VISA rows of an Excel without the TEXTO column (older format).
+    """
+    return visa_dataframe().drop(columns=["TEXTO"])
+
+
+def visa_dataframe_blank_texto():
+    """
+    Returns:
+        pd.DataFrame: Three VISA rows whose TEXTO is empty, only blanks and padded text.
+    """
+    dataframe = visa_dataframe()
+    dataframe["TEXTO"] = [None, "   ", "  LIQ.V.COMPRAS.BSCH.1  "]
+    return dataframe
 
 
 def all_cases():
@@ -265,3 +283,5 @@ def all_cases():
         yield f"VisaLoader|lote_5|{'bd_caida' if fail else 'bd_ok'}", VisaLoader, visa_dataframe(), (5,), fail
     for column, length in VISA_LENGTH_CASES:
         yield f"VisaLoader|longitud|{column}|{length}", VisaLoader, visa_dataframe(column, length), (5,), False
+    yield "VisaLoader|sin_columna_texto", VisaLoader, visa_dataframe_without_texto(), (5,), False
+    yield "VisaLoader|texto_vacio", VisaLoader, visa_dataframe_blank_texto(), (5,), False

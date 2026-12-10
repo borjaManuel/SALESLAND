@@ -827,7 +827,8 @@
    "factura",
    "cuenta_contable",
    "pep",
-   "numero_lote"
+   "numero_lote",
+   "texto"
   ]
  }
 }

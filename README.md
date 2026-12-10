@@ -176,6 +176,18 @@ PERIODIC_DATA_DIR=
 
 `PERIODIC_DATA_DIR` specifies the directory where the Excel files for periodic import are placed.
 
+VISA batches are configured with the following optional variables:
+
+```env
+VISA_DATA_DIR=
+VISA_OUTPUT_DIR=
+VISA_HISTORY_DIR=
+```
+
+* `VISA_DATA_DIR`: shared folder where the customer leaves the VISA batches. Each batch is a folder named `DD-MM-YYYY` (or `DD-MM-YYYY_N` when there is more than one batch on the same day) containing one reference `.xlsx` file (any name) and the invoice PDFs.
+* `VISA_OUTPUT_DIR`: local folder watched by InfoInput for the VISA workflow.
+* `VISA_HISTORY_DIR`: local folder for the processed VISA Excel files. Defaults to `PERIODIC_DATA_DIR/history/visa`.
+
 ### Export Service
 
 Create the environment file from the provided template:
@@ -249,6 +261,12 @@ uv run src/database_loader/periodic_import.py
 ```
 
 The periodic import process reads the available Excel files from `PERIODIC_DATA_DIR`, loads them into PostgreSQL and moves successfully processed files to the `history` subdirectory with a processing timestamp.
+
+For each VISA batch in `VISA_DATA_DIR` whose files have not been modified in the last `VISA_MINIMUM_AGE_MINUTES` minutes (2 by default), the process:
+
+1. Loads the batch reference `.xlsx` (any name, exactly one per batch) into the `excell_visa` table (`factura`, `cuenta_contable`, `pep` and the optional `texto`), using the batch folder name as `numero_lote`. The `TEXTO` column may be missing or empty: `texto` is then stored as `NULL`.
+2. Moves the Excel file to `VISA_HISTORY_DIR/<batch>/` with a processing timestamp.
+3. Moves the invoice PDFs to `VISA_OUTPUT_DIR/<batch>/`, adding the batch name as a suffix (`1.pdf` becomes `1_13-11-2026.pdf`), and removes the batch folder from the shared folder once it is empty.
 
 ### Export Service
 

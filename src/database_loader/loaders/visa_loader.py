@@ -1,7 +1,7 @@
 from database.connection import Database
 from loaders.base_loader import BaseLoader
 from logger.logger import Logger
-from mappings.visa_mapping import VISA_MAPPING
+from mappings.visa_mapping import VISA_MAPPING, VISA_OPTIONAL_COLUMNS
 from sqlalchemy import text
 
 LOGGER = Logger.get_logger(__name__)
@@ -20,6 +20,7 @@ class VisaLoader(BaseLoader):
         "cuenta_contable",
         "pep",
         "numero_lote",
+        "texto",
     )
     # Clave del ON CONFLICT: el resto de columnas se actualiza
     CONFLICT_KEY = ("factura", "numero_lote")
@@ -28,6 +29,12 @@ class VisaLoader(BaseLoader):
         self.database = database
 
     def load(self, dataframe, numero_lote):
+
+        # Columnas opcionales que no trae el Excel: se cargan vacías
+        missing = [column for column in VISA_OPTIONAL_COLUMNS if column not in dataframe.columns]
+        if missing:
+            LOGGER.info("VISA Excel without optional columns %s: loaded empty", missing)
+            dataframe = dataframe.assign(**{column: None for column in missing})
 
         dataframe = self.transform(dataframe, VISA_MAPPING)
 
@@ -46,6 +53,10 @@ class VisaLoader(BaseLoader):
             dataframe[column] = dataframe[column].astype("string").str.strip()
             if dataframe[column].isna().any() or dataframe[column].eq("").any():
                 raise ValueError(f"{column} cannot be empty")
+
+        # TEXTO es opcional: sin valor (o solo espacios) se guarda NULL
+        texto = dataframe["texto"].astype("string").str.strip()
+        dataframe["texto"] = texto.mask(texto.eq(""))
 
         self.validate_lengths(dataframe)
 
@@ -70,9 +81,11 @@ class VisaLoader(BaseLoader):
             "factura": 50,
             "cuenta_contable": 20,
             "pep": 20,
+            "texto": 50,
         }
 
         for field, size in limits.items():
-            invalid = dataframe[field].str.len() > size
+            # Los valores vacíos (texto opcional) no se comprueban
+            invalid = dataframe[field].str.len().fillna(0) > size
             if invalid.any():
                 raise ValueError(f"{field} exceeds maximum length {size}")
