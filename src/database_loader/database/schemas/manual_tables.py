@@ -15,6 +15,7 @@ EXCELL_VISA = TableSchema(
     cuenta_contable VARCHAR(20) NOT NULL,
     pep VARCHAR(20) NOT NULL,
     numero_lote VARCHAR(30) NOT NULL,
+    texto VARCHAR(50),
     UNIQUE (factura, numero_lote)
 """,
 )
@@ -56,6 +57,26 @@ class ExcellVisaNumeroLoteMigration:
 
 # Migración de numero_lote: se ejecuta justo después de crear excell_visa
 EXCELL_VISA_NUMERO_LOTE_MIGRATION = ExcellVisaNumeroLoteMigration()
+
+
+class ExcellVisaTextoMigration:
+    """
+    Adds the texto column (TEXTO column of the VISA batch Excel) to an excell_visa
+    table created before it existed. Idempotent: does nothing once the column exists.
+    """
+
+    def statements(self) -> Sequence[str]:
+        """
+        Returns:
+            Sequence[str]: ALTER TABLE that adds texto when it is missing.
+        """
+        return (
+            f"ALTER TABLE {DB_SCHEMA}.excell_visa ADD COLUMN IF NOT EXISTS texto VARCHAR(50);",
+        )
+
+
+# Migración de texto: se ejecuta después de crear excell_visa
+EXCELL_VISA_TEXTO_MIGRATION = ExcellVisaTextoMigration()
 
 CONTRAPARTIDA_CLIENTES = TableSchema(
     "contrapartida_clientes",

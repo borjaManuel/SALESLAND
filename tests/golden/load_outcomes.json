@@ -15487,6 +15487,10 @@
     "pep": [
      "str",
      "'1'"
+    ],
+    "texto": [
+     "str",
+     "'1'"
     ]
    },
    {
@@ -15505,6 +15509,10 @@
     "pep": [
      "str",
      "'1'"
+    ],
+    "texto": [
+     "str",
+     "'1'"
     ]
    },
    {
@@ -15521,6 +15529,10 @@
      "'5'"
     ],
     "pep": [
+     "str",
+     "'1'"
+    ],
+    "texto": [
      "str",
      "'1'"
     ]
@@ -15548,6 +15560,10 @@
     "pep": [
      "str",
      "'1'"
+    ],
+    "texto": [
+     "str",
+     "'1'"
     ]
    },
    {
@@ -15566,6 +15582,10 @@
     "pep": [
      "str",
      "'1'"
+    ],
+    "texto": [
+     "str",
+     "'1'"
     ]
    },
    {
@@ -15582,6 +15602,10 @@
      "'5'"
     ],
     "pep": [
+     "str",
+     "'1'"
+    ],
+    "texto": [
      "str",
      "'1'"
     ]
@@ -15609,6 +15633,10 @@
     "pep": [
      "str",
      "'XXXXXXXXXXXXXXXXXXXX'"
+    ],
+    "texto": [
+     "str",
+     "'1'"
     ]
    },
    {
@@ -15625,6 +15653,10 @@
      "'5'"
     ],
     "pep": [
+     "str",
+     "'1'"
+    ],
+    "texto": [
      "str",
      "'1'"
     ]
@@ -15645,12 +15677,89 @@
     "pep": [
      "str",
      "'1'"
+    ],
+    "texto": [
+     "str",
+     "'1'"
     ]
    }
   ]
  },
  "VisaLoader|longitud|pep|21": {
   "error": "ValueError: pep exceeds maximum length 20"
+ },
+ "VisaLoader|longitud|texto|50": {
+  "records": [
+   {
+    "cuenta_contable": [
+     "str",
+     "'1'"
+    ],
+    "factura": [
+     "str",
+     "'F0'"
+    ],
+    "numero_lote": [
+     "str",
+     "'5'"
+    ],
+    "pep": [
+     "str",
+     "'1'"
+    ],
+    "texto": [
+     "str",
+     "'XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX'"
+    ]
+   },
+   {
+    "cuenta_contable": [
+     "str",
+     "'1'"
+    ],
+    "factura": [
+     "str",
+     "'F1'"
+    ],
+    "numero_lote": [
+     "str",
+     "'5'"
+    ],
+    "pep": [
+     "str",
+     "'1'"
+    ],
+    "texto": [
+     "str",
+     "'1'"
+    ]
+   },
+   {
+    "cuenta_contable": [
+     "str",
+     "'1'"
+    ],
+    "factura": [
+     "str",
+     "'F2'"
+    ],
+    "numero_lote": [
+     "str",
+     "'5'"
+    ],
+    "pep": [
+     "str",
+     "'1'"
+    ],
+    "texto": [
+     "str",
+     "'1'"
+    ]
+   }
+  ]
+ },
+ "VisaLoader|longitud|texto|51": {
+  "error": "ValueError: texto exceeds maximum length 50"
  },
  "VisaLoader|lote_5|bd_caida": {
   "error": "RuntimeError: database unavailable"
@@ -15673,6 +15782,10 @@
     "pep": [
      "str",
      "'1'"
+    ],
+    "texto": [
+     "str",
+     "'1'"
     ]
    },
    {
@@ -15689,6 +15802,10 @@
      "'5'"
     ],
     "pep": [
+     "str",
+     "'1'"
+    ],
+    "texto": [
      "str",
      "'1'"
     ]
@@ -15709,6 +15826,150 @@
     "pep": [
      "str",
      "'1'"
+    ],
+    "texto": [
+     "str",
+     "'1'"
+    ]
+   }
+  ]
+ },
+ "VisaLoader|sin_columna_texto": {
+  "records": [
+   {
+    "cuenta_contable": [
+     "str",
+     "'1'"
+    ],
+    "factura": [
+     "str",
+     "'F0'"
+    ],
+    "numero_lote": [
+     "str",
+     "'5'"
+    ],
+    "pep": [
+     "str",
+     "'1'"
+    ],
+    "texto": [
+     "NoneType",
+     "None"
+    ]
+   },
+   {
+    "cuenta_contable": [
+     "str",
+     "'1'"
+    ],
+    "factura": [
+     "str",
+     "'F1'"
+    ],
+    "numero_lote": [
+     "str",
+     "'5'"
+    ],
+    "pep": [
+     "str",
+     "'1'"
+    ],
+    "texto": [
+     "NoneType",
+     "None"
+    ]
+   },
+   {
+    "cuenta_contable": [
+     "str",
+     "'1'"
+    ],
+    "factura": [
+     "str",
+     "'F2'"
+    ],
+    "numero_lote": [
+     "str",
+     "'5'"
+    ],
+    "pep": [
+     "str",
+     "'1'"
+    ],
+    "texto": [
+     "NoneType",
+     "None"
+    ]
+   }
+  ]
+ },
+ "VisaLoader|texto_vacio": {
+  "records": [
+   {
+    "cuenta_contable": [
+     "str",
+     "'1'"
+    ],
+    "factura": [
+     "str",
+     "'F0'"
+    ],
+    "numero_lote": [
+     "str",
+     "'5'"
+    ],
+    "pep": [
+     "str",
+     "'1'"
+    ],
+    "texto": [
+     "NoneType",
+     "None"
+    ]
+   },
+   {
+    "cuenta_contable": [
+     "str",
+     "'1'"
+    ],
+    "factura": [
+     "str",
+     "'F1'"
+    ],
+    "numero_lote": [
+     "str",
+     "'5'"
+    ],
+    "pep": [
+     "str",
+     "'1'"
+    ],
+    "texto": [
+     "NoneType",
+     "None"
+    ]
+   },
+   {
+    "cuenta_contable": [
+     "str",
+     "'1'"
+    ],
+    "factura": [
+     "str",
+     "'F2'"
+    ],
+    "numero_lote": [
+     "str",
+     "'5'"
+    ],
+    "pep": [
+     "str",
+     "'1'"
+    ],
+    "texto": [
+     "str",
+     "'LIQ.V.COMPRAS.BSCH.1'"
     ]
    }
   ]
