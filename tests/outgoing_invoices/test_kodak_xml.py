@@ -7,9 +7,9 @@ from xml.etree import ElementTree
 import pytest
 
 from export.atomic_file import write_atomically
-from export.kodak_values import flag, kodak_date, money, text
+from export.kodak_values import flag, kodak_date, money, percentage, text
 from export.kodak_xml_builder import NAMESPACE, KodakXmlBuilder
-from extraction.model import DistributionLine, ExtractedInvoice, FieldValue
+from extraction.model import DistributionLine, ExtractedInvoice, FieldValue, InvoiceLine
 
 TC = f"{{{NAMESPACE}}}"
 
@@ -26,8 +26,19 @@ def invoice_with_distribution():
         is_self_billing=FieldValue(True, "D11"),
         invoice_date=FieldValue(date(2026, 10, 13), "D12"),
         subtotal=FieldValue(Decimal("10841.42"), "I32"),
+        tax_rate=FieldValue(Decimal("0.21"), "I33"),
+        taxes=FieldValue(Decimal("2276.6982"), "I34"),
         total=FieldValue(Decimal("13118.1182"), "I35"),
         email=FieldValue("facturas@lp.es;contabilidad@lp.es", "D55"),
+        lines=[
+            InvoiceLine(
+                FieldValue("BBOO", "B21"), FieldValue(Decimal("2"), "G21"),
+                FieldValue(Decimal("2912.17"), "H21"), FieldValue(Decimal("5824.34"), "I21"),
+            ),
+            InvoiceLine(
+                FieldValue("Horas | Operadores", "B22"), FieldValue(), FieldValue(), FieldValue(Decimal("5017.08"), "I22"),
+            ),
+        ],
         distribution=[
             DistributionLine(FieldValue("100000", "B43"), FieldValue(Decimal("10000"), "C43")),
             DistributionLine(FieldValue("174201", "B44"), FieldValue(Decimal("10841.42"), "C44")),
@@ -56,6 +67,9 @@ def test_other_values():
     assert kodak_date(date(2026, 10, 13)) == "2026-10-13T00:00:00"
     assert kodak_date(None) is None
     assert (flag(True), flag(False)) == ("1", "0")
+    assert (percentage(Decimal("0.21")), percentage(Decimal("0.105")), percentage(0.04), percentage(None)) == (
+        "21", "10.5", "4", None,
+    )
     assert (text("  B82764796 "), text("   "), text(None)) == ("B82764796", None, None)
 
 
@@ -79,7 +93,7 @@ def test_field_values():
     _, document, fields, _ = parse(KodakXmlBuilder().build(invoice_with_distribution(), "RETOCADO.xlsx", "RETOCADO"))
 
     assert fields == {
-        "Referencia": "RETOCADO",
+        "OriginalFilename": "RETOCADO",
         "FechaFactura": "2026-10-13T00:00:00",
         "AutoFactura": "1",
         "Nombre_Cliente": "LP PROMOCIONES & CO",
@@ -91,10 +105,23 @@ def test_field_values():
     assert document.get("formTypeName") == "Form Type "
 
 
-def test_distribution_as_multi_properties():
-    _, _, _, properties = parse(KodakXmlBuilder().build(invoice_with_distribution(), "RETOCADO.xlsx", "RETOCADO"))
+def test_tables_as_multi_properties():
+    _, _, fields, properties = parse(KodakXmlBuilder().build(invoice_with_distribution(), "RETOCADO.xlsx", "RETOCADO"))
 
-    assert properties == {"multi.PEP": "100000|174201", "multi.BaseImponible": "10000.00|10841.42"}
+    assert properties == {
+        # CuentaPartida: reparto por PEP
+        "multi.PEP": "100000|174201",
+        "multi.BaseImponible": "10000.00|10841.42",
+        # DetalleImpuesto: base, tipo sin "%" e impuestos
+        "multi.BaseImponibleDetail": "10841.42",
+        "multi.Rate": "21",
+        "multi.IVADetail": "2276.70",
+        # Items: una fila por línea; sin cantidad queda la posición vacía y el "|" del texto se sustituye
+        "multi.Descripcion": "BBOO|Horas / Operadores",
+        "multi.Cantidad": "2|",
+    }
+    # La referencia la rellena el operador: ya no se envía
+    assert "Referencia" not in fields
 
 
 def test_page_is_the_excel_rasterized_by_kodak():
@@ -110,8 +137,8 @@ def test_missing_values_are_not_sent():
     xml = KodakXmlBuilder().build(ExtractedInvoice(sheet_name="Hoja1"), "VACIA.xlsx", "VACIA")
     _, _, fields, properties = parse(xml)
 
-    # Solo van la referencia y la marca de autofactura; el resto lo deja Kodak vacío
-    assert fields == {"Referencia": "VACIA", "AutoFactura": "0"}
+    # Solo van el nombre del fichero y la marca de autofactura; el resto lo deja Kodak vacío
+    assert fields == {"OriginalFilename": "VACIA", "AutoFactura": "0"}
     assert properties == {}
 
 

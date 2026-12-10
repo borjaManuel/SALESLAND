@@ -41,7 +41,7 @@ OUTGOING_INVOICES_JOB = KodakJob(
     form_type="Form Type ",
     field_types=(STRING, INTEGER, DATE),
     fields={
-        "Referencia": STRING.name,
+        "OriginalFilename": STRING.name,
         "FechaFactura": DATE.name,
         "AutoFactura": INTEGER.name,
         "Nombre_Cliente": STRING.name,
@@ -52,8 +52,12 @@ OUTGOING_INVOICES_JOB = KodakJob(
     },
 )
 
-# Propiedades con el reparto por PEP: valores separados por "|", una posición por fila
-# de la tabla CuentaPartida (las reparte el preProcess del job)
-PEP_PROPERTY = "multi.PEP"
-PEP_AMOUNT_PROPERTY = "multi.BaseImponible"
+# Las tablas del job viajan como propiedades "multi.<Columna>": valores separados por "|",
+# una posición por fila (las reparte en filas el preProcess del job)
+TABLE_PROPERTY_PREFIX = "multi."
 MULTI_VALUE_SEPARATOR = "|"
+
+# Columnas de cada tabla del job, en el orden en que se envían
+CUENTA_PARTIDA_COLUMNS = ("PEP", "BaseImponible")
+DETALLE_IMPUESTO_COLUMNS = ("BaseImponibleDetail", "Rate", "IVADetail")
+ITEMS_COLUMNS = ("Descripcion", "Cantidad")

@@ -33,6 +33,18 @@ def kodak_date(value: date | None) -> str | None:
     return value.strftime(DATE_FORMAT) if value is not None else None
 
 
+def percentage(value: Any) -> str | None:
+    """
+    Returns:
+        str | None: A rate stored as a fraction written as a percentage without
+        the "%" sign (0.21 -> "21", 0.105 -> "10.5"), or None when missing.
+    """
+    if value is None or value == "":
+        return None
+    # normalize() quita ceros sobrantes y format(..., "f") evita la notación científica
+    return format((Decimal(str(value)) * 100).normalize(), "f")
+
+
 def flag(value: bool) -> str:
     """
     Returns:

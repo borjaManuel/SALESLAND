@@ -1,25 +1,31 @@
 """
 Builds the Kodak Info Input import XML of an extracted invoice: one batch with
-one document, its index field values, the REPARTO properties and the Excel page.
+one document, its index field values, its table rows (as "multi" properties)
+and the Excel page.
 """
 
 from __future__ import annotations
 
 import uuid
+from typing import Sequence
 from xml.etree import ElementTree
 
 from extraction.model import ExtractedInvoice
 from export.kodak_job import (
+    CUENTA_PARTIDA_COLUMNS,
+    DETALLE_IMPUESTO_COLUMNS,
+    ITEMS_COLUMNS,
     MULTI_VALUE_SEPARATOR,
     OUTGOING_INVOICES_JOB,
-    PEP_AMOUNT_PROPERTY,
-    PEP_PROPERTY,
+    TABLE_PROPERTY_PREFIX,
     KodakJob,
 )
-from export.kodak_values import flag, kodak_date, money, text
+from export.kodak_values import flag, kodak_date, money, percentage, text
 
 NAMESPACE = "http://imagetrust.com/xmlschema/v1.0"
 SCHEMA_VERSION = "1.0"
+
+TableRows = list[tuple[str | None, ...]]
 
 
 def _tag(name: str) -> str:
@@ -63,7 +69,7 @@ class KodakXmlBuilder:
             if value is not None:
                 ElementTree.SubElement(document, _tag("FieldValue"), {"fieldName": name, "value": value})
 
-        for name, value in self._properties(invoice).items():
+        for name, value in self._table_properties(invoice).items():
             ElementTree.SubElement(document, _tag("Property"), {"name": name, "value": value})
 
         # eDoc="false": Kodak rasteriza el Excel al importarlo y lo muestra como imagen
@@ -109,10 +115,10 @@ class KodakXmlBuilder:
         Returns:
             dict[str, str | None]: Job field -> value to send (None = not sent).
         """
-        # La referencia es el nombre del Excel sin extensión (la página rasterizada lo pierde)
-        reference = page_file_name.rsplit(".", 1)[0]
+        # Nombre del Excel sin extensión: el export del job le añade ".csv"
+        original_file_name = page_file_name.rsplit(".", 1)[0]
         return {
-            "Referencia": reference,
+            "OriginalFilename": original_file_name,
             "FechaFactura": kodak_date(invoice.invoice_date.value),
             "AutoFactura": flag(bool(invoice.is_self_billing.value)),
             "Nombre_Cliente": text(invoice.client.value),
@@ -123,17 +129,61 @@ class KodakXmlBuilder:
             "Email_Envio": text(invoice.email.value),
         }
 
-    @staticmethod
-    def _properties(invoice: ExtractedInvoice) -> dict[str, str]:
+    def _table_properties(self, invoice: ExtractedInvoice) -> dict[str, str]:
         """
         Returns:
-            dict[str, str]: REPARTO as "multi" properties, or nothing when there is none.
+            dict[str, str]: "multi.<Column>" -> values of every row joined with "|",
+            for the tables that have at least one row.
         """
-        if not invoice.distribution:
+        properties: dict[str, str] = {}
+        for columns, rows in (
+            (CUENTA_PARTIDA_COLUMNS, self._cuenta_partida_rows(invoice)),
+            (DETALLE_IMPUESTO_COLUMNS, self._detalle_impuesto_rows(invoice)),
+            (ITEMS_COLUMNS, self._items_rows(invoice)),
+        ):
+            properties.update(self._columns_as_properties(columns, rows))
+        return properties
+
+    @staticmethod
+    def _cuenta_partida_rows(invoice: ExtractedInvoice) -> TableRows:
+        """
+        Returns:
+            TableRows: One row per PEP of the REPARTO block: (PEP, BaseImponible).
+        """
+        return [(text(line.pep.value), money(line.amount.value)) for line in invoice.distribution]
+
+    @staticmethod
+    def _detalle_impuesto_rows(invoice: ExtractedInvoice) -> TableRows:
+        """
+        Returns:
+            TableRows: The tax breakdown (BaseImponibleDetail, Rate, IVADetail) as a
+            single row, or no row when the invoice has none of the three values.
+        """
+        row = (money(invoice.subtotal.value), percentage(invoice.tax_rate.value), money(invoice.taxes.value))
+        return [row] if any(value is not None for value in row) else []
+
+    @staticmethod
+    def _items_rows(invoice: ExtractedInvoice) -> TableRows:
+        """
+        Returns:
+            TableRows: One row per detail line: (Descripcion, Cantidad).
+        """
+        return [(text(line.description.value), text(line.quantity.value)) for line in invoice.lines]
+
+    @staticmethod
+    def _columns_as_properties(columns: Sequence[str], rows: TableRows) -> dict[str, str]:
+        """
+        Returns:
+            dict[str, str]: For each column, its values joined with "|" (empty
+            values stay as empty positions), or nothing when there are no rows.
+        """
+        if not rows:
             return {}
         return {
-            PEP_PROPERTY: MULTI_VALUE_SEPARATOR.join(line.pep.value or "" for line in invoice.distribution),
-            PEP_AMOUNT_PROPERTY: MULTI_VALUE_SEPARATOR.join(
-                money(line.amount.value) or "" for line in invoice.distribution
-            ),
+            f"{TABLE_PROPERTY_PREFIX}{column}": MULTI_VALUE_SEPARATOR.join(
+                # Un "|" dentro de un valor rompería el reparto en filas
+                (row[index] or "").replace(MULTI_VALUE_SEPARATOR, "/")
+                for row in rows
+            )
+            for index, column in enumerate(columns)
         }

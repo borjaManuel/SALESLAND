@@ -22,6 +22,7 @@ periodic/
 pdf_imports/
 src/outgoing_invoices/EXCEL_INPUT_FOLDER/
 src/outgoing_invoices/CSV_OUTPUT_FOLDER/
+src/outgoing_invoices/KODAK_IMPORT_FOLDER/
 
 # Pytest
 .pytest_cache/
