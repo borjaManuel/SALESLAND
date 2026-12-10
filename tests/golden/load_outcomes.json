@@ -15481,8 +15481,8 @@
      "'F0'"
     ],
     "numero_lote": [
-     "int",
-     "5"
+     "str",
+     "'5'"
     ],
     "pep": [
      "str",
@@ -15499,8 +15499,8 @@
      "'F1'"
     ],
     "numero_lote": [
-     "int",
-     "5"
+     "str",
+     "'5'"
     ],
     "pep": [
      "str",
@@ -15517,8 +15517,8 @@
      "'F2'"
     ],
     "numero_lote": [
-     "int",
-     "5"
+     "str",
+     "'5'"
     ],
     "pep": [
      "str",
@@ -15542,8 +15542,8 @@
      "'XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX'"
     ],
     "numero_lote": [
-     "int",
-     "5"
+     "str",
+     "'5'"
     ],
     "pep": [
      "str",
@@ -15560,8 +15560,8 @@
      "'F1'"
     ],
     "numero_lote": [
-     "int",
-     "5"
+     "str",
+     "'5'"
     ],
     "pep": [
      "str",
@@ -15578,8 +15578,8 @@
      "'F2'"
     ],
     "numero_lote": [
-     "int",
-     "5"
+     "str",
+     "'5'"
     ],
     "pep": [
      "str",
@@ -15603,8 +15603,8 @@
      "'F0'"
     ],
     "numero_lote": [
-     "int",
-     "5"
+     "str",
+     "'5'"
     ],
     "pep": [
      "str",
@@ -15621,8 +15621,8 @@
      "'F1'"
     ],
     "numero_lote": [
-     "int",
-     "5"
+     "str",
+     "'5'"
     ],
     "pep": [
      "str",
@@ -15639,8 +15639,8 @@
      "'F2'"
     ],
     "numero_lote": [
-     "int",
-     "5"
+     "str",
+     "'5'"
     ],
     "pep": [
      "str",
@@ -15667,8 +15667,8 @@
      "'F0'"
     ],
     "numero_lote": [
-     "int",
-     "5"
+     "str",
+     "'5'"
     ],
     "pep": [
      "str",
@@ -15685,8 +15685,8 @@
      "'F1'"
     ],
     "numero_lote": [
-     "int",
-     "5"
+     "str",
+     "'5'"
     ],
     "pep": [
      "str",
@@ -15703,8 +15703,8 @@
      "'F2'"
     ],
     "numero_lote": [
-     "int",
-     "5"
+     "str",
+     "'5'"
     ],
     "pep": [
      "str",

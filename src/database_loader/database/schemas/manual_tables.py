@@ -2,6 +2,9 @@
 Manual tables, loaded by periodic_import.py (PERIODIC_IMPORTS and VISA batches).
 """
 
+from collections.abc import Sequence
+
+from config.database import DB_SCHEMA
 from database.schemas.table_schema import TableSchema
 
 EXCELL_VISA = TableSchema(
@@ -11,10 +14,48 @@ EXCELL_VISA = TableSchema(
     factura VARCHAR(50) NOT NULL,
     cuenta_contable VARCHAR(20) NOT NULL,
     pep VARCHAR(20) NOT NULL,
-    numero_lote BIGINT NOT NULL,
+    numero_lote VARCHAR(30) NOT NULL,
     UNIQUE (factura, numero_lote)
 """,
 )
+
+
+
+class ExcellVisaNumeroLoteMigration:
+    """
+    VISA batches used to be numeric; they are now identified by the batch folder
+    name (DD-MM-YYYY[_N]). Converts numero_lote of an existing excell_visa table
+    to VARCHAR(30). Idempotent: does nothing once the column is already text.
+    """
+
+    def statements(self) -> Sequence[str]:
+        """
+        Returns:
+            Sequence[str]: DO block that migrates numero_lote when needed.
+        """
+        return (
+            f"""
+        DO $$
+        BEGIN
+            IF EXISTS (
+                SELECT 1
+                FROM information_schema.columns
+                WHERE table_schema = '{DB_SCHEMA}'
+                  AND table_name = 'excell_visa'
+                  AND column_name = 'numero_lote'
+                  AND data_type <> 'character varying'
+            ) THEN
+                ALTER TABLE {DB_SCHEMA}.excell_visa
+                    ALTER COLUMN numero_lote TYPE VARCHAR(30)
+                    USING CAST(numero_lote AS VARCHAR(30));
+            END IF;
+        END $$;
+        """,
+        )
+
+
+# Migración de numero_lote: se ejecuta justo después de crear excell_visa
+EXCELL_VISA_NUMERO_LOTE_MIGRATION = ExcellVisaNumeroLoteMigration()
 
 CONTRAPARTIDA_CLIENTES = TableSchema(
     "contrapartida_clientes",

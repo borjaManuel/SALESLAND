@@ -15,7 +15,8 @@ def test_ddl_matches_reference():
 def test_every_table_is_created_in_the_schema():
     for statement in golden.current_ddl():
         names = re.findall(r"(?:TABLE IF NOT EXISTS|VIEW|ON|FROM)\s+([\w.]+)", statement)
-        # Toda tabla o vista nombrada debe llevar el esquema explícito
+        # Toda tabla o vista de la aplicación debe llevar el esquema explícito
+        names = [name for name in names if not name.startswith("information_schema.")]
         assert all(name.startswith(f"{DB_SCHEMA}.") for name in names), statement
 
 
