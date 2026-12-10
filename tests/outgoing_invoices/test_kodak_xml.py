@@ -5,7 +5,6 @@ from decimal import Decimal
 from xml.etree import ElementTree
 
 import pytest
-
 from export.atomic_file import write_atomically
 from export.kodak_values import flag, kodak_date, money, percentage, text
 from export.kodak_xml_builder import NAMESPACE, KodakXmlBuilder
@@ -32,16 +31,25 @@ def invoice_with_distribution():
         email=FieldValue("facturas@lp.es;contabilidad@lp.es", "D55"),
         lines=[
             InvoiceLine(
-                FieldValue("BBOO", "B21"), FieldValue(Decimal("2"), "G21"),
-                FieldValue(Decimal("2912.17"), "H21"), FieldValue(Decimal("5824.34"), "I21"),
+                FieldValue("BBOO", "B21"),
+                FieldValue(Decimal("2"), "G21"),
+                FieldValue(Decimal("2912.17"), "H21"),
+                FieldValue(Decimal("5824.34"), "I21"),
             ),
             InvoiceLine(
-                FieldValue("Horas | Operadores", "B22"), FieldValue(), FieldValue(), FieldValue(Decimal("5017.08"), "I22"),
+                FieldValue("Horas | Operadores", "B22"),
+                FieldValue(),
+                FieldValue(),
+                FieldValue(Decimal("5017.08"), "I22"),
             ),
         ],
         distribution=[
-            DistributionLine(FieldValue("100000", "B43"), FieldValue(Decimal("10000"), "C43")),
-            DistributionLine(FieldValue("174201", "B44"), FieldValue(Decimal("10841.42"), "C44")),
+            DistributionLine(
+                FieldValue("100000", "B43"), FieldValue(Decimal("10000"), "C43")
+            ),
+            DistributionLine(
+                FieldValue("174201", "B44"), FieldValue(Decimal("10841.42"), "C44")
+            ),
         ],
     )
 
@@ -53,12 +61,21 @@ def parse(xml: bytes):
     """
     root = ElementTree.fromstring(xml)
     document = root.find(f"{TC}Batch/{TC}Document")
-    fields = {item.get("fieldName"): item.get("value") for item in document.findall(f"{TC}FieldValue")}
-    properties = {item.get("name"): item.get("value") for item in document.findall(f"{TC}Property")}
+    fields = {
+        item.get("fieldName"): item.get("value")
+        for item in document.findall(f"{TC}FieldValue")
+    }
+    properties = {
+        item.get("name"): item.get("value")
+        for item in document.findall(f"{TC}Property")
+    }
     return root, document, fields, properties
 
 
-@pytest.mark.parametrize("value, expected", [(Decimal("13118.1182"), "13118.12"), (6259, "6259.00"), (None, None), ("", None)])
+@pytest.mark.parametrize(
+    "value, expected",
+    [(Decimal("13118.1182"), "13118.12"), (6259, "6259.00"), (None, None), ("", None)],
+)
 def test_money(value, expected):
     assert money(value) == expected
 
@@ -67,30 +84,46 @@ def test_other_values():
     assert kodak_date(date(2026, 10, 13)) == "2026-10-13T00:00:00"
     assert kodak_date(None) is None
     assert (flag(True), flag(False)) == ("1", "0")
-    assert (percentage(Decimal("0.21")), percentage(Decimal("0.105")), percentage(0.04), percentage(None)) == (
-        "21", "10.5", "4", None,
+    assert (
+        percentage(Decimal("0.21")),
+        percentage(Decimal("0.105")),
+        percentage(0.04),
+        percentage(None),
+    ) == (
+        "21",
+        "10.5",
+        "4",
+        None,
     )
     assert (text("  B82764796 "), text("   "), text(None)) == ("B82764796", None, None)
 
 
 def test_declaration_and_definitions():
-    xml = KodakXmlBuilder().build(invoice_with_distribution(), "RETOCADO.xlsx", "RETOCADO")
+    xml = KodakXmlBuilder().build(
+        invoice_with_distribution(), "RETOCADO.xlsx", "RETOCADO"
+    )
     root, _, _, _ = parse(xml)
 
     assert xml.startswith(b"<?xml version='1.0' encoding='UTF-8'?>")
     assert b"<tc:ImageTrust" in xml
     assert root.get("version") == "1.0"
-    assert root.find(f"{TC}DocumentClass").get("name") == "FIELDSALESLAND_SALIENTES"
+    assert root.find(f"{TC}DocumentClass").get("name") == "EMITIDAS"
     assert root.find(f"{TC}DocumentClass/{TC}FormType").get("name") == "Form Type "
-    assert root.find(f"{TC}Job").get("name") == "SALESLAND_FACTURAS_SALIENTES_V1"
-    assert root.find(f"{TC}Batch").get("jobName") == "SALESLAND_FACTURAS_SALIENTES_V1"
+    assert root.find(f"{TC}Job").get("name") == "SALESLAND_FACTURAS_EMITIDAS"
+    assert root.find(f"{TC}Batch").get("jobName") == "SALESLAND_FACTURAS_EMITIDAS"
     assert root.find(f"{TC}Batch").get("name") == "RETOCADO"
-    declared = [field.get("name") for field in root.findall(f"{TC}DocumentClass/{TC}Field")]
+    declared = [
+        field.get("name") for field in root.findall(f"{TC}DocumentClass/{TC}Field")
+    ]
     assert "Email_Envio" in declared
 
 
 def test_field_values():
-    _, document, fields, _ = parse(KodakXmlBuilder().build(invoice_with_distribution(), "RETOCADO.xlsx", "RETOCADO"))
+    _, document, fields, _ = parse(
+        KodakXmlBuilder().build(
+            invoice_with_distribution(), "RETOCADO.xlsx", "RETOCADO"
+        )
+    )
 
     assert fields == {
         "OriginalFilename": "RETOCADO",
@@ -106,7 +139,11 @@ def test_field_values():
 
 
 def test_tables_as_multi_properties():
-    _, _, fields, properties = parse(KodakXmlBuilder().build(invoice_with_distribution(), "RETOCADO.xlsx", "RETOCADO"))
+    _, _, fields, properties = parse(
+        KodakXmlBuilder().build(
+            invoice_with_distribution(), "RETOCADO.xlsx", "RETOCADO"
+        )
+    )
 
     assert properties == {
         # CuentaPartida: reparto por PEP
@@ -125,7 +162,11 @@ def test_tables_as_multi_properties():
 
 
 def test_page_is_the_excel_rasterized_by_kodak():
-    _, document, _, _ = parse(KodakXmlBuilder().build(invoice_with_distribution(), "RETOCADO.xlsx", "RETOCADO"))
+    _, document, _, _ = parse(
+        KodakXmlBuilder().build(
+            invoice_with_distribution(), "RETOCADO.xlsx", "RETOCADO"
+        )
+    )
     page = document.find(f"{TC}Page")
 
     # eDoc="false": Kodak convierte el Excel en imagen al importarlo
@@ -134,7 +175,9 @@ def test_page_is_the_excel_rasterized_by_kodak():
 
 
 def test_missing_values_are_not_sent():
-    xml = KodakXmlBuilder().build(ExtractedInvoice(sheet_name="Hoja1"), "VACIA.xlsx", "VACIA")
+    xml = KodakXmlBuilder().build(
+        ExtractedInvoice(sheet_name="Hoja1"), "VACIA.xlsx", "VACIA"
+    )
     _, _, fields, properties = parse(xml)
 
     # Solo van el nombre del fichero y la marca de autofactura; el resto lo deja Kodak vacío
@@ -144,8 +187,16 @@ def test_missing_values_are_not_sent():
 
 def test_each_page_gets_its_own_uuid():
     builder = KodakXmlBuilder()
-    first = parse(builder.build(invoice_with_distribution(), "A.xlsx", "A"))[1].find(f"{TC}Page").get("uuid")
-    second = parse(builder.build(invoice_with_distribution(), "A.xlsx", "A"))[1].find(f"{TC}Page").get("uuid")
+    first = (
+        parse(builder.build(invoice_with_distribution(), "A.xlsx", "A"))[1]
+        .find(f"{TC}Page")
+        .get("uuid")
+    )
+    second = (
+        parse(builder.build(invoice_with_distribution(), "A.xlsx", "A"))[1]
+        .find(f"{TC}Page")
+        .get("uuid")
+    )
 
     assert first != second
 

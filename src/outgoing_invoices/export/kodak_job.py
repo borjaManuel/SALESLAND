@@ -36,8 +36,8 @@ DATE = KodakFieldType("Date", "DATE", 20, "d/M/yy")
 
 # Job de facturas emitidas; el tipo de formulario lleva un espacio al final, como en Kodak
 OUTGOING_INVOICES_JOB = KodakJob(
-    job_name="SALESLAND_FACTURAS_SALIENTES_V1",
-    document_class="FIELDSALESLAND_SALIENTES",
+    job_name="SALESLAND_FACTURAS_EMITIDAS",
+    document_class="EMITIDAS",
     form_type="Form Type ",
     field_types=(STRING, INTEGER, DATE),
     fields={
