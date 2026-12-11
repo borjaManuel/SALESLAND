@@ -2,6 +2,7 @@
 
 from datetime import date
 from decimal import Decimal
+from pathlib import Path
 from xml.etree import ElementTree
 
 import pytest
@@ -206,3 +207,21 @@ def test_write_atomically(tmp_path):
 
     assert path.read_bytes() == b"<xml/>"
     assert not (tmp_path / "salida" / "RETOCADO.xml.tmp").exists()
+
+
+def test_attachment_path_is_sent_only_when_there_is_one():
+    builder = KodakXmlBuilder()
+    attachment = Path("D:/Adjuntos/ENVIO_SONY/factura.pdf")
+
+    _, _, with_attachment, _ = parse(
+        builder.build(invoice_with_distribution(), "RETOCADO.xlsx", "RETOCADO", attachment)
+    )
+    _, _, without_attachment, _ = parse(
+        builder.build(invoice_with_distribution(), "RETOCADO.xlsx", "RETOCADO")
+    )
+
+    assert with_attachment["PathAdjunto"] == str(attachment)
+    assert "PathAdjunto" not in without_attachment
+    root, _, _, _ = parse(builder.build(invoice_with_distribution(), "A.xlsx", "A"))
+    declared = [field.get("name") for field in root.findall(f"{TC}DocumentClass/{TC}Field")]
+    assert "PathAdjunto" in declared

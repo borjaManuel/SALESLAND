@@ -49,6 +49,8 @@ OUTGOING_INVOICES_JOB = KodakJob(
         "ImporteTotal": STRING.name,
         "BaseImponibleTotal": STRING.name,
         "Email_Envio": STRING.name,
+        # Ruta del PDF adjunto del correo (solo en facturas que llegan en subcarpeta con su PDF)
+        "PathAdjunto": STRING.name,
     },
 )
 

@@ -59,10 +59,12 @@ class InvoicePipeline:
         self._extractor = extractor or InvoiceExtractor()
         self._xml_builder = xml_builder or KodakXmlBuilder()
 
-    def process(self, source: Path) -> list[PublishedInvoice]:
+    def process(self, source: Path, attachment: Path | None = None) -> list[PublishedInvoice]:
         """
         Args:
             source (Path): Incoming workbook (it is only read, never changed).
+            attachment (Path | None): PDF attached to the e-mail of every invoice of
+                the workbook (sent as PathAdjunto), if any.
 
         Returns:
             list[PublishedInvoice]: The invoices published, in sheet order.
@@ -78,7 +80,7 @@ class InvoicePipeline:
             prepared = []
             for document in self._segmenter.segment(source, staging):
                 invoice = self._extractor.extract(document.path, document.sheet_name)
-                xml = self._xml_builder.build(invoice, document.path.name, document.path.stem)
+                xml = self._xml_builder.build(invoice, document.path.name, document.path.stem, attachment)
                 prepared.append((document.path, xml, invoice))
 
             self._check_free_names([path for path, _, _ in prepared])

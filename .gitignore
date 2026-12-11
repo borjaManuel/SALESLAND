@@ -23,6 +23,7 @@ pdf_imports/
 src/outgoing_invoices/EXCEL_INPUT_FOLDER/
 src/outgoing_invoices/CSV_OUTPUT_FOLDER/
 src/outgoing_invoices/KODAK_IMPORT_FOLDER/
+src/outgoing_invoices/ATTACHMENTS_FOLDER/
 
 # Pytest
 .pytest_cache/

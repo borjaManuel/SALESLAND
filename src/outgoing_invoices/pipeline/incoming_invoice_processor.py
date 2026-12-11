@@ -11,19 +11,15 @@ import traceback
 from pathlib import Path
 from typing import Callable
 
-from pipeline.file_moves import move_to_folder
+from pipeline.file_types import EXCEL_SUFFIXES
 from pipeline.invoice_pipeline import InvoicePipeline
+from pipeline.outcome_archive import OutcomeArchive
 
 LOGGER = logging.getLogger("invoice_excel.processor")
-
-EXCEL_SUFFIXES = {".xlsx", ".xlsm"}
 
 
 class IncomingInvoiceProcessor:
     """Processes the Excel files of the input folder, one at a time."""
-
-    PROCESSED_FOLDER = "processed"
-    ERROR_FOLDER = "error"
 
     def __init__(
         self,
@@ -33,6 +29,7 @@ class IncomingInvoiceProcessor:
         check_interval: float = 1.0,
         max_wait_checks: int = 120,
         sleep: Callable[[float], None] = time.sleep,
+        archive: OutcomeArchive | None = None,
     ) -> None:
         """
         Args:
@@ -43,6 +40,7 @@ class IncomingInvoiceProcessor:
             check_interval (float): Seconds between checks.
             max_wait_checks (int): Checks before giving up on a file still being copied.
             sleep (Callable[[float], None]): Waiting function (replaceable in tests).
+            archive (OutcomeArchive | None): Moves the original to processed/ or error/.
         """
         self._input_folder = input_folder
         self._pipeline = pipeline
@@ -50,6 +48,7 @@ class IncomingInvoiceProcessor:
         self._check_interval = check_interval
         self._max_wait_checks = max_wait_checks
         self._sleep = sleep
+        self._archive = archive or OutcomeArchive(input_folder)
 
     @property
     def processed_folder(self) -> Path:
@@ -57,7 +56,7 @@ class IncomingInvoiceProcessor:
         Returns:
             Path: Folder for the originals processed correctly.
         """
-        return self._input_folder / self.PROCESSED_FOLDER
+        return self._archive.processed_folder
 
     @property
     def error_folder(self) -> Path:
@@ -65,7 +64,7 @@ class IncomingInvoiceProcessor:
         Returns:
             Path: Folder for the originals that could not be processed.
         """
-        return self._input_folder / self.ERROR_FOLDER
+        return self._archive.error_folder
 
     def is_candidate(self, path: Path) -> bool:
         """
@@ -74,7 +73,8 @@ class IncomingInvoiceProcessor:
             subfolders and not an Excel lock file "~$...").
         """
         return (
-            path.suffix.lower() in EXCEL_SUFFIXES
+            not path.is_dir()
+            and path.suffix.lower() in EXCEL_SUFFIXES
             and not path.name.startswith("~$")
             and path.parent.resolve() == self._input_folder.resolve()
         )
@@ -99,10 +99,10 @@ class IncomingInvoiceProcessor:
         try:
             published = self._pipeline.process(path)
         except Exception:  # noqa: BLE001 - cualquier fallo lleva el Excel a error/
-            self._move_to_error(path, traceback.format_exc())
+            self._archive.archive_failure(path, traceback.format_exc())
             return False
 
-        destination = move_to_folder(path, self.processed_folder)
+        destination = self._archive.archive_success(path)
         LOGGER.info(
             "Excel procesado (%s factura/s): %s -> %s",
             len(published),
@@ -135,16 +135,3 @@ class IncomingInvoiceProcessor:
             previous = current
             self._sleep(self._check_interval)
         return False
-
-    def _move_to_error(self, path: Path, details: str) -> None:
-        """
-        Moves the Excel to error/ and writes next to it a "<name>.error.txt" with the reason.
-        """
-        LOGGER.error("Error procesando %s:\n%s", path.name, details)
-        try:
-            destination = move_to_folder(path, self.error_folder)
-            report = destination.with_name(f"{destination.name}.error.txt")
-            report.write_text(details, encoding="utf-8")
-            LOGGER.info("Excel movido a error: %s", destination)
-        except Exception:  # noqa: BLE001 - si ni siquiera se puede mover, queda en la entrada
-            LOGGER.exception("No se pudo mover el Excel a la carpeta de error: %s", path)
