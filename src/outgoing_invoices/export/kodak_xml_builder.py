@@ -7,6 +7,7 @@ and the Excel page.
 from __future__ import annotations
 
 import uuid
+from pathlib import Path
 from typing import Sequence
 from xml.etree import ElementTree
 
@@ -48,12 +49,19 @@ class KodakXmlBuilder:
         # El prefijo "tc" es el que usan los XML de Kodak
         ElementTree.register_namespace("tc", NAMESPACE)
 
-    def build(self, invoice: ExtractedInvoice, page_file_name: str, batch_name: str) -> bytes:
+    def build(
+        self,
+        invoice: ExtractedInvoice,
+        page_file_name: str,
+        batch_name: str,
+        attachment: Path | None = None,
+    ) -> bytes:
         """
         Args:
             invoice (ExtractedInvoice): Extracted invoice.
             page_file_name (str): Name of the Excel file, next to the XML (e.g. "RETOCADO.xlsx").
             batch_name (str): Name of the Kodak batch.
+            attachment (Path | None): PDF to attach to the e-mail of the invoice, if any.
 
         Returns:
             bytes: UTF-8 XML document. Fields without value are not sent, so Kodak
@@ -65,7 +73,7 @@ class KodakXmlBuilder:
         batch = ElementTree.SubElement(root, _tag("Batch"), {"jobName": self._job.job_name, "name": batch_name})
         document = ElementTree.SubElement(batch, _tag("Document"), {"formTypeName": self._job.form_type})
 
-        for name, value in self._field_values(invoice, page_file_name).items():
+        for name, value in self._field_values(invoice, page_file_name, attachment).items():
             if value is not None:
                 ElementTree.SubElement(document, _tag("FieldValue"), {"fieldName": name, "value": value})
 
@@ -110,7 +118,9 @@ class KodakXmlBuilder:
         ElementTree.SubElement(job, _tag("DocumentClassRef"), {"name": self._job.document_class})
 
     @staticmethod
-    def _field_values(invoice: ExtractedInvoice, page_file_name: str) -> dict[str, str | None]:
+    def _field_values(
+        invoice: ExtractedInvoice, page_file_name: str, attachment: Path | None
+    ) -> dict[str, str | None]:
         """
         Returns:
             dict[str, str | None]: Job field -> value to send (None = not sent).
@@ -127,6 +137,7 @@ class KodakXmlBuilder:
             "BaseImponibleTotal": money(invoice.subtotal.value),
             # Varias direcciones van separadas por ";"
             "Email_Envio": text(invoice.email.value),
+            "PathAdjunto": str(attachment) if attachment is not None else None,
         }
 
     def _table_properties(self, invoice: ExtractedInvoice) -> dict[str, str]:
