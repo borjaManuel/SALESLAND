@@ -120,7 +120,7 @@ def test_declaration_and_definitions():
 
 
 def test_field_values():
-    _, document, fields, _ = parse(
+    _, document, fields, properties = parse(
         KodakXmlBuilder().build(
             invoice_with_distribution(), "RETOCADO.xlsx", "RETOCADO"
         )
@@ -134,9 +134,12 @@ def test_field_values():
         "CIF_Cliente": "B82764796",
         "ImporteTotal": "13118.12",
         "BaseImponibleTotal": "10841.42",
+        "Total_IVA": "2276.70",
         "Email_Envio": "facturas@lp.es;contabilidad@lp.es",
     }
     assert document.get("formTypeName") == "Form Type "
+    # El total de IVA de cabecera es el mismo importe que la columna IVADetail
+    assert fields["Total_IVA"] == properties["multi.IVADetail"]
 
 
 def test_tables_as_multi_properties():

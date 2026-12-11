@@ -135,6 +135,7 @@ class KodakXmlBuilder:
             "CIF_Cliente": text(invoice.tax_id.value),
             "ImporteTotal": money(invoice.total.value),
             "BaseImponibleTotal": money(invoice.subtotal.value),
+            "Total_IVA": money(invoice.taxes.value),
             # Varias direcciones van separadas por ";"
             "Email_Envio": text(invoice.email.value),
             "PathAdjunto": str(attachment) if attachment is not None else None,
