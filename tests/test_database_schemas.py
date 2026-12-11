@@ -23,3 +23,11 @@ def test_every_table_is_created_in_the_schema():
 def test_table_names_are_unique():
     names = [schema.name for schema in DEFAULT_SCHEMAS if isinstance(schema, TableSchema)]
     assert len(names) == len(set(names))
+
+
+def test_outgoing_invoices_share_the_status_model_of_received_invoices():
+    # Emitidas y recibidas las lee el mismo proceso de carga en SAP: mismos estados
+    from database.schemas.outgoing_invoices import OutgoingInvoicesSchema
+    from database.schemas.received_invoices import ReceivedInvoicesSchema
+
+    assert OutgoingInvoicesSchema.STATUSES == ReceivedInvoicesSchema.STATUSES
