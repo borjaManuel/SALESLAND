@@ -48,6 +48,8 @@ OUTGOING_INVOICES_JOB = KodakJob(
         "CIF_Cliente": STRING.name,
         "ImporteTotal": STRING.name,
         "BaseImponibleTotal": STRING.name,
+        # Total de IVA de la factura (mismo importe que IVADetail, en el campo de cabecera)
+        "Total_IVA": STRING.name,
         "Email_Envio": STRING.name,
         # Ruta del PDF adjunto del correo (solo en facturas que llegan en subcarpeta con su PDF)
         "PathAdjunto": STRING.name,
