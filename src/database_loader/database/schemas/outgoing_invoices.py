@@ -26,6 +26,13 @@ class OutgoingInvoicesSchema:
     # Columnas jsonb con las tablas del documento de Kodak (todas deben ser arrays)
     JSON_ARRAY_COLUMNS = ("lineas", "impuestos", "items")
 
+    # Columnas renombradas al nombre del campo de Kodak (nombre anterior -> nombre actual)
+    RENAMED_COLUMNS = (
+        ("fichero_original", "original_filename"),
+        ("autofactura", "auto_factura"),
+        ("cuenta", "codigo_cliente"),
+    )
+
     def statements(self) -> Sequence[str]:
         """
         Returns the DDL statements in execution order.
@@ -37,6 +44,7 @@ class OutgoingInvoicesSchema:
         return (
             self._create_table(),
             self._drop_account_class_column(),
+            self._rename_columns_to_kodak_fields(),
             self._create_document_index(),
             self._create_pending_index(),
         )
@@ -51,7 +59,7 @@ class OutgoingInvoicesSchema:
             f"CONSTRAINT ck_facturas_emitidas_{column}_array CHECK (jsonb_typeof({column}) = 'array')"
             for column in self.JSON_ARRAY_COLUMNS
         )
-        # Mismas columnas comunes que facturas_recibidas; las propias de emitidas van agrupadas
+        # Cada columna de datos se llama como su campo de la clase EMITIDAS de Kodak, en snake_case
         return f"""
         CREATE TABLE IF NOT EXISTS {self.TABLE} (
             id                    BIGSERIAL     PRIMARY KEY,
@@ -59,7 +67,7 @@ class OutgoingInvoicesSchema:
             version               INTEGER       NOT NULL,
             lote_id               VARCHAR(50),
             lote_nombre           VARCHAR(255),
-            fichero_original      VARCHAR(255),
+            original_filename     VARCHAR(255),
             path_adjunto          VARCHAR(500),
             fecha_exportacion     TIMESTAMP     NOT NULL DEFAULT now(),
             fecha_factura         DATE,
@@ -71,8 +79,8 @@ class OutgoingInvoicesSchema:
             clase_factura_codigo  VARCHAR(20),
             referencia            VARCHAR(100),
             texto_cabecera        VARCHAR(255),
-            autofactura           BOOLEAN,
-            cuenta                VARCHAR(20),
+            auto_factura          BOOLEAN,
+            codigo_cliente        VARCHAR(20),
             cif_cliente           VARCHAR(30),
             nombre_cliente        VARCHAR(255),
             codigo_pais           VARCHAR(5),
@@ -109,6 +117,30 @@ class OutgoingInvoicesSchema:
         # Idempotente: no hace nada si la columna ya no existe (tablas creadas con la definición actual)
         return f"""
         ALTER TABLE {self.TABLE} DROP COLUMN IF EXISTS clase_cuenta;
+        """
+
+    def _rename_columns_to_kodak_fields(self) -> str:
+        """
+        Returns:
+            str: Migration that renames the columns of a table created with the previous names.
+        """
+        schema, table = self.TABLE.split(".")
+        renames = "\n".join(
+            f"""
+            IF EXISTS (SELECT 1 FROM information_schema.columns
+                        WHERE table_schema = '{schema}' AND table_name = '{table}' AND column_name = '{old}')
+               AND NOT EXISTS (SELECT 1 FROM information_schema.columns
+                        WHERE table_schema = '{schema}' AND table_name = '{table}' AND column_name = '{new}') THEN
+                ALTER TABLE {self.TABLE} RENAME COLUMN {old} TO {new};
+            END IF;"""
+            for old, new in self.RENAMED_COLUMNS
+        )
+        # Idempotente: solo renombra si existe el nombre anterior y aún no existe el nuevo
+        return f"""
+        DO $migracion$
+        BEGIN{renames}
+        END
+        $migracion$;
         """
 
     def _create_document_index(self) -> str:
