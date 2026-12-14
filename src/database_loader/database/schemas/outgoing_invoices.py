@@ -24,7 +24,7 @@ class OutgoingInvoicesSchema:
     STATUSES = ("PENDIENTE", "EN_PROCESO", "OK", "KO", "SUSTITUIDA")
 
     # Columnas jsonb con las tablas del documento de Kodak (todas deben ser arrays)
-    JSON_ARRAY_COLUMNS = ("lineas", "impuestos", "items")
+    JSON_ARRAY_COLUMNS = ("lineas", "impuestos", "items", "detalle_irpf")
 
     # Columnas renombradas al nombre del campo de Kodak (nombre anterior -> nombre actual)
     RENAMED_COLUMNS = (
@@ -32,6 +32,10 @@ class OutgoingInvoicesSchema:
         ("autofactura", "auto_factura"),
         ("cuenta", "codigo_cliente"),
     )
+
+    # Columnas eliminadas de tablas creadas con definiciones anteriores
+    # (base_imponible_irpf / irpf_detail: DetalleIRPF se guarda completo en detalle_irpf)
+    DROPPED_COLUMNS = ("clase_cuenta", "base_imponible_irpf", "irpf_detail")
 
     def statements(self) -> Sequence[str]:
         """
@@ -43,8 +47,9 @@ class OutgoingInvoicesSchema:
         # Solo la tabla y sus índices: las tablas del documento se consultan directamente del JSON
         return (
             self._create_table(),
-            self._drop_account_class_column(),
+            self._drop_removed_columns(),
             self._rename_columns_to_kodak_fields(),
+            self._add_missing_json_columns(),
             self._create_document_index(),
             self._create_pending_index(),
         )
@@ -91,8 +96,6 @@ class OutgoingInvoicesSchema:
             total_iva             NUMERIC(15,2),
             total_irpf            NUMERIC(15,2),
             indicador_retencion   VARCHAR(10),
-            base_imponible_irpf   NUMERIC(15,2),
-            irpf_detail           NUMERIC(15,2),
             condicion_pago        VARCHAR(50),
             vencimiento           VARCHAR(50),
             iban                  VARCHAR(34),
@@ -103,20 +106,24 @@ class OutgoingInvoicesSchema:
             lineas                JSONB         NOT NULL DEFAULT '[]'::jsonb,
             impuestos             JSONB         NOT NULL DEFAULT '[]'::jsonb,
             items                 JSONB         NOT NULL DEFAULT '[]'::jsonb,
+            detalle_irpf          JSONB         NOT NULL DEFAULT '[]'::jsonb,
             CONSTRAINT uq_facturas_emitidas_documento_version UNIQUE (documento_id, version),
             {array_checks},
             CONSTRAINT ck_facturas_emitidas_estado CHECK (estado IN ({statuses}))
         );
         """
 
-    def _drop_account_class_column(self) -> str:
+    def _drop_removed_columns(self) -> str:
         """
         Returns:
-            str: Migration that removes clase_cuenta from a table created before it was dropped.
+            str: Migration that removes the DROPPED_COLUMNS from a table created before they were dropped.
         """
-        # Idempotente: no hace nada si la columna ya no existe (tablas creadas con la definición actual)
+        drops = ", ".join(
+            f"DROP COLUMN IF EXISTS {column}" for column in self.DROPPED_COLUMNS
+        )
+        # Idempotente: no hace nada si las columnas ya no existen (tablas creadas con la definición actual)
         return f"""
-        ALTER TABLE {self.TABLE} DROP COLUMN IF EXISTS clase_cuenta;
+        ALTER TABLE {self.TABLE} {drops};
         """
 
     def _rename_columns_to_kodak_fields(self) -> str:
@@ -125,16 +132,13 @@ class OutgoingInvoicesSchema:
             str: Migration that renames the columns of a table created with the previous names.
         """
         schema, table = self.TABLE.split(".")
-        renames = "\n".join(
-            f"""
+        renames = "\n".join(f"""
             IF EXISTS (SELECT 1 FROM information_schema.columns
                         WHERE table_schema = '{schema}' AND table_name = '{table}' AND column_name = '{old}')
                AND NOT EXISTS (SELECT 1 FROM information_schema.columns
                         WHERE table_schema = '{schema}' AND table_name = '{table}' AND column_name = '{new}') THEN
                 ALTER TABLE {self.TABLE} RENAME COLUMN {old} TO {new};
-            END IF;"""
-            for old, new in self.RENAMED_COLUMNS
-        )
+            END IF;""" for old, new in self.RENAMED_COLUMNS)
         # Idempotente: solo renombra si existe el nombre anterior y aún no existe el nuevo
         return f"""
         DO $migracion$
@@ -161,4 +165,26 @@ class OutgoingInvoicesSchema:
         return f"""
         CREATE INDEX IF NOT EXISTS ix_facturas_emitidas_pendientes
             ON {self.TABLE} (id) WHERE estado = 'PENDIENTE';
+        """
+
+    def _add_missing_json_columns(self) -> str:
+        """
+        Returns:
+            str: Migration that adds the JSON_ARRAY_COLUMNS (and their array check) missing in an existing table.
+        """
+        schema, table = self.TABLE.split(".")
+        additions = "\n".join(f"""
+            ALTER TABLE {self.TABLE} ADD COLUMN IF NOT EXISTS {column} JSONB NOT NULL DEFAULT '[]'::jsonb;
+            IF NOT EXISTS (SELECT 1 FROM information_schema.table_constraints
+                            WHERE constraint_schema = '{schema}' AND table_name = '{table}'
+                                AND constraint_name = 'ck_facturas_emitidas_{column}_array') THEN
+                ALTER TABLE {self.TABLE} ADD CONSTRAINT ck_facturas_emitidas_{column}_array
+                    CHECK (jsonb_typeof({column}) = 'array');
+            END IF;""" for column in self.JSON_ARRAY_COLUMNS)
+        # Idempotente: las columnas y restricciones que ya existen no se tocan
+        return f"""
+        DO $migracion$
+        BEGIN{additions}
+        END
+        $migracion$;
         """
