@@ -36,6 +36,7 @@ class OutgoingInvoicesSchema:
         # Solo la tabla y sus índices: las tablas del documento se consultan directamente del JSON
         return (
             self._create_table(),
+            self._drop_account_class_column(),
             self._create_document_index(),
             self._create_pending_index(),
         )
@@ -71,7 +72,6 @@ class OutgoingInvoicesSchema:
             referencia            VARCHAR(100),
             texto_cabecera        VARCHAR(255),
             autofactura           BOOLEAN,
-            clase_cuenta          CHAR(1)       NOT NULL DEFAULT 'D',
             cuenta                VARCHAR(20),
             cif_cliente           VARCHAR(30),
             nombre_cliente        VARCHAR(255),
@@ -99,6 +99,16 @@ class OutgoingInvoicesSchema:
             {array_checks},
             CONSTRAINT ck_facturas_emitidas_estado CHECK (estado IN ({statuses}))
         );
+        """
+
+    def _drop_account_class_column(self) -> str:
+        """
+        Returns:
+            str: Migration that removes clase_cuenta from a table created before it was dropped.
+        """
+        # Idempotente: no hace nada si la columna ya no existe (tablas creadas con la definición actual)
+        return f"""
+        ALTER TABLE {self.TABLE} DROP COLUMN IF EXISTS clase_cuenta;
         """
 
     def _create_document_index(self) -> str:
