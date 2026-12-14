@@ -1,0 +1,23 @@
+# Columnas del Excel de SAP (Clases de Documentos, T003) -> columnas de la tabla t003
+T003_MAPPING = {
+    "Clase de documento": "blart",
+    "Denominación": "ltext",
+    "Rango números": "numkr",
+    "Clases de cuenta": "koars",
+    "Clase doc.anulación": "stbla",
+    "Clase doc. neto": "xnetb",
+    "Factura SAP": "xrvup",
+    "Multisociedades GL": "xgsub",
+    "Empr.colab. manual": "xmges",
+    "Grupo autorizaciones": "brgru",
+    "Número de referencia": "xmref",
+    "Activos fijos": "xkoaa",
+    "Deudor": "xkoad",
+    "Acreedor": "xkoak",
+    "Material": "xkoam",
+    "Cuenta de mayor": "xkoas",
+    "Numeración de documento oficial": "xnmrl",
+    "Documento saliente": "xausg",
+    "Verif.fecha": "xdtch",
+    "Categ.documento": "blkls",
+}

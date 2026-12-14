@@ -22,6 +22,7 @@ from loaders.lfb1_loader import Lfb1Loader
 from loaders.lfbw_loader import LfbwLoader
 from loaders.proj_loader import ProjLoader
 from loaders.ska1_loader import Ska1Loader
+from loaders.t003_loader import T003Loader
 from loaders.t007a_loader import T007aLoader
 from loaders.t059z_loader import T059zLoader
 
@@ -52,6 +53,8 @@ SAP_IMPORTS = (
     ImportSource("SKA1.xlsx", Ska1Loader),
     ImportSource("T007A.xlsx", T007aLoader),
     ImportSource("T059Z.xlsx", T059zLoader),
+    # Al final: si falta su Excel, el resto de maestros ya se ha cargado
+    ImportSource("T003.xlsx", T003Loader),
 )
 
 # Tablas manuales: las carga periodic_import.py desde PERIODIC_DATA_DIR, en este orden

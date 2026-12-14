@@ -151,6 +151,32 @@ SKA1 = TableSchema(
 """,
 )
 
+T003 = TableSchema(
+    "t003",
+    """
+    blart VARCHAR(2) PRIMARY KEY,
+    ltext VARCHAR(20),
+    numkr VARCHAR(2),
+    koars VARCHAR(5),
+    stbla VARCHAR(2),
+    xnetb VARCHAR(1),
+    xrvup VARCHAR(1),
+    xgsub VARCHAR(1),
+    xmges VARCHAR(1),
+    brgru VARCHAR(4),
+    xmref VARCHAR(1),
+    xkoaa VARCHAR(1),
+    xkoad VARCHAR(1),
+    xkoak VARCHAR(1),
+    xkoam VARCHAR(1),
+    xkoas VARCHAR(1),
+    xnmrl VARCHAR(1),
+    xausg VARCHAR(1),
+    xdtch VARCHAR(1),
+    blkls VARCHAR(1)
+""",
+)
+
 T007A = TableSchema(
     "t007a",
     """
@@ -186,6 +212,7 @@ SAP_TABLES = (
     LFBW,
     PROJ,
     SKA1,
+    T003,
     T007A,
     T059Z,
 )
