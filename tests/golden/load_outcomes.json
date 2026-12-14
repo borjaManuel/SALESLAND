@@ -14439,6 +14439,1681 @@
    }
   ]
  },
+ "T003Loader|dia_mes|bd_caida": {
+  "error": "RuntimeError: database unavailable"
+ },
+ "T003Loader|dia_mes|bd_ok": {
+  "records": [
+   {
+    "blart": [
+     "str",
+     "'0'"
+    ],
+    "blkls": [
+     "str",
+     "'0'"
+    ],
+    "brgru": [
+     "str",
+     "'0'"
+    ],
+    "koars": [
+     "str",
+     "'0'"
+    ],
+    "ltext": [
+     "str",
+     "'0'"
+    ],
+    "numkr": [
+     "str",
+     "'0'"
+    ],
+    "stbla": [
+     "str",
+     "'0'"
+    ],
+    "xausg": [
+     "str",
+     "'0'"
+    ],
+    "xdtch": [
+     "str",
+     "'0'"
+    ],
+    "xgsub": [
+     "str",
+     "'0'"
+    ],
+    "xkoaa": [
+     "str",
+     "'0'"
+    ],
+    "xkoad": [
+     "str",
+     "'0'"
+    ],
+    "xkoak": [
+     "str",
+     "'0'"
+    ],
+    "xkoam": [
+     "str",
+     "'0'"
+    ],
+    "xkoas": [
+     "str",
+     "'0'"
+    ],
+    "xmges": [
+     "str",
+     "'0'"
+    ],
+    "xmref": [
+     "str",
+     "'0'"
+    ],
+    "xnetb": [
+     "str",
+     "'0'"
+    ],
+    "xnmrl": [
+     "str",
+     "'0'"
+    ],
+    "xrvup": [
+     "str",
+     "'0'"
+    ]
+   },
+   {
+    "blart": [
+     "str",
+     "'1'"
+    ],
+    "blkls": [
+     "str",
+     "'1'"
+    ],
+    "brgru": [
+     "str",
+     "'1'"
+    ],
+    "koars": [
+     "str",
+     "'1'"
+    ],
+    "ltext": [
+     "str",
+     "'1'"
+    ],
+    "numkr": [
+     "str",
+     "'1'"
+    ],
+    "stbla": [
+     "str",
+     "'1'"
+    ],
+    "xausg": [
+     "str",
+     "'1'"
+    ],
+    "xdtch": [
+     "str",
+     "'1'"
+    ],
+    "xgsub": [
+     "str",
+     "'1'"
+    ],
+    "xkoaa": [
+     "str",
+     "'1'"
+    ],
+    "xkoad": [
+     "str",
+     "'1'"
+    ],
+    "xkoak": [
+     "str",
+     "'1'"
+    ],
+    "xkoam": [
+     "str",
+     "'1'"
+    ],
+    "xkoas": [
+     "str",
+     "'1'"
+    ],
+    "xmges": [
+     "str",
+     "'1'"
+    ],
+    "xmref": [
+     "str",
+     "'1'"
+    ],
+    "xnetb": [
+     "str",
+     "'1'"
+    ],
+    "xnmrl": [
+     "str",
+     "'1'"
+    ],
+    "xrvup": [
+     "str",
+     "'1'"
+    ]
+   },
+   {
+    "blart": [
+     "str",
+     "'2'"
+    ],
+    "blkls": [
+     "NoneType",
+     "None"
+    ],
+    "brgru": [
+     "NoneType",
+     "None"
+    ],
+    "koars": [
+     "NoneType",
+     "None"
+    ],
+    "ltext": [
+     "NoneType",
+     "None"
+    ],
+    "numkr": [
+     "NoneType",
+     "None"
+    ],
+    "stbla": [
+     "NoneType",
+     "None"
+    ],
+    "xausg": [
+     "NoneType",
+     "None"
+    ],
+    "xdtch": [
+     "NoneType",
+     "None"
+    ],
+    "xgsub": [
+     "NoneType",
+     "None"
+    ],
+    "xkoaa": [
+     "NoneType",
+     "None"
+    ],
+    "xkoad": [
+     "NoneType",
+     "None"
+    ],
+    "xkoak": [
+     "NoneType",
+     "None"
+    ],
+    "xkoam": [
+     "NoneType",
+     "None"
+    ],
+    "xkoas": [
+     "NoneType",
+     "None"
+    ],
+    "xmges": [
+     "NoneType",
+     "None"
+    ],
+    "xmref": [
+     "NoneType",
+     "None"
+    ],
+    "xnetb": [
+     "NoneType",
+     "None"
+    ],
+    "xnmrl": [
+     "NoneType",
+     "None"
+    ],
+    "xrvup": [
+     "NoneType",
+     "None"
+    ]
+   },
+   {
+    "blart": [
+     "str",
+     "'3'"
+    ],
+    "blkls": [
+     "str",
+     "'3'"
+    ],
+    "brgru": [
+     "str",
+     "'3'"
+    ],
+    "koars": [
+     "str",
+     "'3'"
+    ],
+    "ltext": [
+     "str",
+     "'3'"
+    ],
+    "numkr": [
+     "str",
+     "'3'"
+    ],
+    "stbla": [
+     "str",
+     "'3'"
+    ],
+    "xausg": [
+     "str",
+     "'3'"
+    ],
+    "xdtch": [
+     "str",
+     "'3'"
+    ],
+    "xgsub": [
+     "str",
+     "'3'"
+    ],
+    "xkoaa": [
+     "str",
+     "'3'"
+    ],
+    "xkoad": [
+     "str",
+     "'3'"
+    ],
+    "xkoak": [
+     "str",
+     "'3'"
+    ],
+    "xkoam": [
+     "str",
+     "'3'"
+    ],
+    "xkoas": [
+     "str",
+     "'3'"
+    ],
+    "xmges": [
+     "str",
+     "'3'"
+    ],
+    "xmref": [
+     "str",
+     "'3'"
+    ],
+    "xnetb": [
+     "str",
+     "'3'"
+    ],
+    "xnmrl": [
+     "str",
+     "'3'"
+    ],
+    "xrvup": [
+     "str",
+     "'3'"
+    ]
+   }
+  ]
+ },
+ "T003Loader|iso_hora|bd_caida": {
+  "error": "RuntimeError: database unavailable"
+ },
+ "T003Loader|iso_hora|bd_ok": {
+  "records": [
+   {
+    "blart": [
+     "str",
+     "'0'"
+    ],
+    "blkls": [
+     "str",
+     "'0'"
+    ],
+    "brgru": [
+     "str",
+     "'0'"
+    ],
+    "koars": [
+     "str",
+     "'0'"
+    ],
+    "ltext": [
+     "str",
+     "'0'"
+    ],
+    "numkr": [
+     "str",
+     "'0'"
+    ],
+    "stbla": [
+     "str",
+     "'0'"
+    ],
+    "xausg": [
+     "str",
+     "'0'"
+    ],
+    "xdtch": [
+     "str",
+     "'0'"
+    ],
+    "xgsub": [
+     "str",
+     "'0'"
+    ],
+    "xkoaa": [
+     "str",
+     "'0'"
+    ],
+    "xkoad": [
+     "str",
+     "'0'"
+    ],
+    "xkoak": [
+     "str",
+     "'0'"
+    ],
+    "xkoam": [
+     "str",
+     "'0'"
+    ],
+    "xkoas": [
+     "str",
+     "'0'"
+    ],
+    "xmges": [
+     "str",
+     "'0'"
+    ],
+    "xmref": [
+     "str",
+     "'0'"
+    ],
+    "xnetb": [
+     "str",
+     "'0'"
+    ],
+    "xnmrl": [
+     "str",
+     "'0'"
+    ],
+    "xrvup": [
+     "str",
+     "'0'"
+    ]
+   },
+   {
+    "blart": [
+     "str",
+     "'1'"
+    ],
+    "blkls": [
+     "str",
+     "'1'"
+    ],
+    "brgru": [
+     "str",
+     "'1'"
+    ],
+    "koars": [
+     "str",
+     "'1'"
+    ],
+    "ltext": [
+     "str",
+     "'1'"
+    ],
+    "numkr": [
+     "str",
+     "'1'"
+    ],
+    "stbla": [
+     "str",
+     "'1'"
+    ],
+    "xausg": [
+     "str",
+     "'1'"
+    ],
+    "xdtch": [
+     "str",
+     "'1'"
+    ],
+    "xgsub": [
+     "str",
+     "'1'"
+    ],
+    "xkoaa": [
+     "str",
+     "'1'"
+    ],
+    "xkoad": [
+     "str",
+     "'1'"
+    ],
+    "xkoak": [
+     "str",
+     "'1'"
+    ],
+    "xkoam": [
+     "str",
+     "'1'"
+    ],
+    "xkoas": [
+     "str",
+     "'1'"
+    ],
+    "xmges": [
+     "str",
+     "'1'"
+    ],
+    "xmref": [
+     "str",
+     "'1'"
+    ],
+    "xnetb": [
+     "str",
+     "'1'"
+    ],
+    "xnmrl": [
+     "str",
+     "'1'"
+    ],
+    "xrvup": [
+     "str",
+     "'1'"
+    ]
+   },
+   {
+    "blart": [
+     "str",
+     "'2'"
+    ],
+    "blkls": [
+     "NoneType",
+     "None"
+    ],
+    "brgru": [
+     "NoneType",
+     "None"
+    ],
+    "koars": [
+     "NoneType",
+     "None"
+    ],
+    "ltext": [
+     "NoneType",
+     "None"
+    ],
+    "numkr": [
+     "NoneType",
+     "None"
+    ],
+    "stbla": [
+     "NoneType",
+     "None"
+    ],
+    "xausg": [
+     "NoneType",
+     "None"
+    ],
+    "xdtch": [
+     "NoneType",
+     "None"
+    ],
+    "xgsub": [
+     "NoneType",
+     "None"
+    ],
+    "xkoaa": [
+     "NoneType",
+     "None"
+    ],
+    "xkoad": [
+     "NoneType",
+     "None"
+    ],
+    "xkoak": [
+     "NoneType",
+     "None"
+    ],
+    "xkoam": [
+     "NoneType",
+     "None"
+    ],
+    "xkoas": [
+     "NoneType",
+     "None"
+    ],
+    "xmges": [
+     "NoneType",
+     "None"
+    ],
+    "xmref": [
+     "NoneType",
+     "None"
+    ],
+    "xnetb": [
+     "NoneType",
+     "None"
+    ],
+    "xnmrl": [
+     "NoneType",
+     "None"
+    ],
+    "xrvup": [
+     "NoneType",
+     "None"
+    ]
+   },
+   {
+    "blart": [
+     "str",
+     "'3'"
+    ],
+    "blkls": [
+     "str",
+     "'3'"
+    ],
+    "brgru": [
+     "str",
+     "'3'"
+    ],
+    "koars": [
+     "str",
+     "'3'"
+    ],
+    "ltext": [
+     "str",
+     "'3'"
+    ],
+    "numkr": [
+     "str",
+     "'3'"
+    ],
+    "stbla": [
+     "str",
+     "'3'"
+    ],
+    "xausg": [
+     "str",
+     "'3'"
+    ],
+    "xdtch": [
+     "str",
+     "'3'"
+    ],
+    "xgsub": [
+     "str",
+     "'3'"
+    ],
+    "xkoaa": [
+     "str",
+     "'3'"
+    ],
+    "xkoad": [
+     "str",
+     "'3'"
+    ],
+    "xkoak": [
+     "str",
+     "'3'"
+    ],
+    "xkoam": [
+     "str",
+     "'3'"
+    ],
+    "xkoas": [
+     "str",
+     "'3'"
+    ],
+    "xmges": [
+     "str",
+     "'3'"
+    ],
+    "xmref": [
+     "str",
+     "'3'"
+    ],
+    "xnetb": [
+     "str",
+     "'3'"
+    ],
+    "xnmrl": [
+     "str",
+     "'3'"
+    ],
+    "xrvup": [
+     "str",
+     "'3'"
+    ]
+   }
+  ]
+ },
+ "T003Loader|iso|bd_caida": {
+  "error": "RuntimeError: database unavailable"
+ },
+ "T003Loader|iso|bd_ok": {
+  "records": [
+   {
+    "blart": [
+     "str",
+     "'0'"
+    ],
+    "blkls": [
+     "str",
+     "'0'"
+    ],
+    "brgru": [
+     "str",
+     "'0'"
+    ],
+    "koars": [
+     "str",
+     "'0'"
+    ],
+    "ltext": [
+     "str",
+     "'0'"
+    ],
+    "numkr": [
+     "str",
+     "'0'"
+    ],
+    "stbla": [
+     "str",
+     "'0'"
+    ],
+    "xausg": [
+     "str",
+     "'0'"
+    ],
+    "xdtch": [
+     "str",
+     "'0'"
+    ],
+    "xgsub": [
+     "str",
+     "'0'"
+    ],
+    "xkoaa": [
+     "str",
+     "'0'"
+    ],
+    "xkoad": [
+     "str",
+     "'0'"
+    ],
+    "xkoak": [
+     "str",
+     "'0'"
+    ],
+    "xkoam": [
+     "str",
+     "'0'"
+    ],
+    "xkoas": [
+     "str",
+     "'0'"
+    ],
+    "xmges": [
+     "str",
+     "'0'"
+    ],
+    "xmref": [
+     "str",
+     "'0'"
+    ],
+    "xnetb": [
+     "str",
+     "'0'"
+    ],
+    "xnmrl": [
+     "str",
+     "'0'"
+    ],
+    "xrvup": [
+     "str",
+     "'0'"
+    ]
+   },
+   {
+    "blart": [
+     "str",
+     "'1'"
+    ],
+    "blkls": [
+     "str",
+     "'1'"
+    ],
+    "brgru": [
+     "str",
+     "'1'"
+    ],
+    "koars": [
+     "str",
+     "'1'"
+    ],
+    "ltext": [
+     "str",
+     "'1'"
+    ],
+    "numkr": [
+     "str",
+     "'1'"
+    ],
+    "stbla": [
+     "str",
+     "'1'"
+    ],
+    "xausg": [
+     "str",
+     "'1'"
+    ],
+    "xdtch": [
+     "str",
+     "'1'"
+    ],
+    "xgsub": [
+     "str",
+     "'1'"
+    ],
+    "xkoaa": [
+     "str",
+     "'1'"
+    ],
+    "xkoad": [
+     "str",
+     "'1'"
+    ],
+    "xkoak": [
+     "str",
+     "'1'"
+    ],
+    "xkoam": [
+     "str",
+     "'1'"
+    ],
+    "xkoas": [
+     "str",
+     "'1'"
+    ],
+    "xmges": [
+     "str",
+     "'1'"
+    ],
+    "xmref": [
+     "str",
+     "'1'"
+    ],
+    "xnetb": [
+     "str",
+     "'1'"
+    ],
+    "xnmrl": [
+     "str",
+     "'1'"
+    ],
+    "xrvup": [
+     "str",
+     "'1'"
+    ]
+   },
+   {
+    "blart": [
+     "str",
+     "'2'"
+    ],
+    "blkls": [
+     "NoneType",
+     "None"
+    ],
+    "brgru": [
+     "NoneType",
+     "None"
+    ],
+    "koars": [
+     "NoneType",
+     "None"
+    ],
+    "ltext": [
+     "NoneType",
+     "None"
+    ],
+    "numkr": [
+     "NoneType",
+     "None"
+    ],
+    "stbla": [
+     "NoneType",
+     "None"
+    ],
+    "xausg": [
+     "NoneType",
+     "None"
+    ],
+    "xdtch": [
+     "NoneType",
+     "None"
+    ],
+    "xgsub": [
+     "NoneType",
+     "None"
+    ],
+    "xkoaa": [
+     "NoneType",
+     "None"
+    ],
+    "xkoad": [
+     "NoneType",
+     "None"
+    ],
+    "xkoak": [
+     "NoneType",
+     "None"
+    ],
+    "xkoam": [
+     "NoneType",
+     "None"
+    ],
+    "xkoas": [
+     "NoneType",
+     "None"
+    ],
+    "xmges": [
+     "NoneType",
+     "None"
+    ],
+    "xmref": [
+     "NoneType",
+     "None"
+    ],
+    "xnetb": [
+     "NoneType",
+     "None"
+    ],
+    "xnmrl": [
+     "NoneType",
+     "None"
+    ],
+    "xrvup": [
+     "NoneType",
+     "None"
+    ]
+   },
+   {
+    "blart": [
+     "str",
+     "'3'"
+    ],
+    "blkls": [
+     "str",
+     "'3'"
+    ],
+    "brgru": [
+     "str",
+     "'3'"
+    ],
+    "koars": [
+     "str",
+     "'3'"
+    ],
+    "ltext": [
+     "str",
+     "'3'"
+    ],
+    "numkr": [
+     "str",
+     "'3'"
+    ],
+    "stbla": [
+     "str",
+     "'3'"
+    ],
+    "xausg": [
+     "str",
+     "'3'"
+    ],
+    "xdtch": [
+     "str",
+     "'3'"
+    ],
+    "xgsub": [
+     "str",
+     "'3'"
+    ],
+    "xkoaa": [
+     "str",
+     "'3'"
+    ],
+    "xkoad": [
+     "str",
+     "'3'"
+    ],
+    "xkoak": [
+     "str",
+     "'3'"
+    ],
+    "xkoam": [
+     "str",
+     "'3'"
+    ],
+    "xkoas": [
+     "str",
+     "'3'"
+    ],
+    "xmges": [
+     "str",
+     "'3'"
+    ],
+    "xmref": [
+     "str",
+     "'3'"
+    ],
+    "xnetb": [
+     "str",
+     "'3'"
+    ],
+    "xnmrl": [
+     "str",
+     "'3'"
+    ],
+    "xrvup": [
+     "str",
+     "'3'"
+    ]
+   }
+  ]
+ },
+ "T003Loader|mezcla|bd_caida": {
+  "error": "RuntimeError: database unavailable"
+ },
+ "T003Loader|mezcla|bd_ok": {
+  "records": [
+   {
+    "blart": [
+     "str",
+     "'0'"
+    ],
+    "blkls": [
+     "str",
+     "'0'"
+    ],
+    "brgru": [
+     "str",
+     "'0'"
+    ],
+    "koars": [
+     "str",
+     "'0'"
+    ],
+    "ltext": [
+     "str",
+     "'0'"
+    ],
+    "numkr": [
+     "str",
+     "'0'"
+    ],
+    "stbla": [
+     "str",
+     "'0'"
+    ],
+    "xausg": [
+     "str",
+     "'0'"
+    ],
+    "xdtch": [
+     "str",
+     "'0'"
+    ],
+    "xgsub": [
+     "str",
+     "'0'"
+    ],
+    "xkoaa": [
+     "str",
+     "'0'"
+    ],
+    "xkoad": [
+     "str",
+     "'0'"
+    ],
+    "xkoak": [
+     "str",
+     "'0'"
+    ],
+    "xkoam": [
+     "str",
+     "'0'"
+    ],
+    "xkoas": [
+     "str",
+     "'0'"
+    ],
+    "xmges": [
+     "str",
+     "'0'"
+    ],
+    "xmref": [
+     "str",
+     "'0'"
+    ],
+    "xnetb": [
+     "str",
+     "'0'"
+    ],
+    "xnmrl": [
+     "str",
+     "'0'"
+    ],
+    "xrvup": [
+     "str",
+     "'0'"
+    ]
+   },
+   {
+    "blart": [
+     "str",
+     "'1'"
+    ],
+    "blkls": [
+     "str",
+     "'1'"
+    ],
+    "brgru": [
+     "str",
+     "'1'"
+    ],
+    "koars": [
+     "str",
+     "'1'"
+    ],
+    "ltext": [
+     "str",
+     "'1'"
+    ],
+    "numkr": [
+     "str",
+     "'1'"
+    ],
+    "stbla": [
+     "str",
+     "'1'"
+    ],
+    "xausg": [
+     "str",
+     "'1'"
+    ],
+    "xdtch": [
+     "str",
+     "'1'"
+    ],
+    "xgsub": [
+     "str",
+     "'1'"
+    ],
+    "xkoaa": [
+     "str",
+     "'1'"
+    ],
+    "xkoad": [
+     "str",
+     "'1'"
+    ],
+    "xkoak": [
+     "str",
+     "'1'"
+    ],
+    "xkoam": [
+     "str",
+     "'1'"
+    ],
+    "xkoas": [
+     "str",
+     "'1'"
+    ],
+    "xmges": [
+     "str",
+     "'1'"
+    ],
+    "xmref": [
+     "str",
+     "'1'"
+    ],
+    "xnetb": [
+     "str",
+     "'1'"
+    ],
+    "xnmrl": [
+     "str",
+     "'1'"
+    ],
+    "xrvup": [
+     "str",
+     "'1'"
+    ]
+   },
+   {
+    "blart": [
+     "str",
+     "'2'"
+    ],
+    "blkls": [
+     "NoneType",
+     "None"
+    ],
+    "brgru": [
+     "NoneType",
+     "None"
+    ],
+    "koars": [
+     "NoneType",
+     "None"
+    ],
+    "ltext": [
+     "NoneType",
+     "None"
+    ],
+    "numkr": [
+     "NoneType",
+     "None"
+    ],
+    "stbla": [
+     "NoneType",
+     "None"
+    ],
+    "xausg": [
+     "NoneType",
+     "None"
+    ],
+    "xdtch": [
+     "NoneType",
+     "None"
+    ],
+    "xgsub": [
+     "NoneType",
+     "None"
+    ],
+    "xkoaa": [
+     "NoneType",
+     "None"
+    ],
+    "xkoad": [
+     "NoneType",
+     "None"
+    ],
+    "xkoak": [
+     "NoneType",
+     "None"
+    ],
+    "xkoam": [
+     "NoneType",
+     "None"
+    ],
+    "xkoas": [
+     "NoneType",
+     "None"
+    ],
+    "xmges": [
+     "NoneType",
+     "None"
+    ],
+    "xmref": [
+     "NoneType",
+     "None"
+    ],
+    "xnetb": [
+     "NoneType",
+     "None"
+    ],
+    "xnmrl": [
+     "NoneType",
+     "None"
+    ],
+    "xrvup": [
+     "NoneType",
+     "None"
+    ]
+   },
+   {
+    "blart": [
+     "str",
+     "'3'"
+    ],
+    "blkls": [
+     "str",
+     "'3'"
+    ],
+    "brgru": [
+     "str",
+     "'3'"
+    ],
+    "koars": [
+     "str",
+     "'3'"
+    ],
+    "ltext": [
+     "str",
+     "'3'"
+    ],
+    "numkr": [
+     "str",
+     "'3'"
+    ],
+    "stbla": [
+     "str",
+     "'3'"
+    ],
+    "xausg": [
+     "str",
+     "'3'"
+    ],
+    "xdtch": [
+     "str",
+     "'3'"
+    ],
+    "xgsub": [
+     "str",
+     "'3'"
+    ],
+    "xkoaa": [
+     "str",
+     "'3'"
+    ],
+    "xkoad": [
+     "str",
+     "'3'"
+    ],
+    "xkoak": [
+     "str",
+     "'3'"
+    ],
+    "xkoam": [
+     "str",
+     "'3'"
+    ],
+    "xkoas": [
+     "str",
+     "'3'"
+    ],
+    "xmges": [
+     "str",
+     "'3'"
+    ],
+    "xmref": [
+     "str",
+     "'3'"
+    ],
+    "xnetb": [
+     "str",
+     "'3'"
+    ],
+    "xnmrl": [
+     "str",
+     "'3'"
+    ],
+    "xrvup": [
+     "str",
+     "'3'"
+    ]
+   }
+  ]
+ },
+ "T003Loader|otros|bd_caida": {
+  "error": "RuntimeError: database unavailable"
+ },
+ "T003Loader|otros|bd_ok": {
+  "records": [
+   {
+    "blart": [
+     "str",
+     "'0'"
+    ],
+    "blkls": [
+     "str",
+     "'0'"
+    ],
+    "brgru": [
+     "str",
+     "'0'"
+    ],
+    "koars": [
+     "str",
+     "'0'"
+    ],
+    "ltext": [
+     "str",
+     "'0'"
+    ],
+    "numkr": [
+     "str",
+     "'0'"
+    ],
+    "stbla": [
+     "str",
+     "'0'"
+    ],
+    "xausg": [
+     "str",
+     "'0'"
+    ],
+    "xdtch": [
+     "str",
+     "'0'"
+    ],
+    "xgsub": [
+     "str",
+     "'0'"
+    ],
+    "xkoaa": [
+     "str",
+     "'0'"
+    ],
+    "xkoad": [
+     "str",
+     "'0'"
+    ],
+    "xkoak": [
+     "str",
+     "'0'"
+    ],
+    "xkoam": [
+     "str",
+     "'0'"
+    ],
+    "xkoas": [
+     "str",
+     "'0'"
+    ],
+    "xmges": [
+     "str",
+     "'0'"
+    ],
+    "xmref": [
+     "str",
+     "'0'"
+    ],
+    "xnetb": [
+     "str",
+     "'0'"
+    ],
+    "xnmrl": [
+     "str",
+     "'0'"
+    ],
+    "xrvup": [
+     "str",
+     "'0'"
+    ]
+   },
+   {
+    "blart": [
+     "str",
+     "'1'"
+    ],
+    "blkls": [
+     "str",
+     "'1'"
+    ],
+    "brgru": [
+     "str",
+     "'1'"
+    ],
+    "koars": [
+     "str",
+     "'1'"
+    ],
+    "ltext": [
+     "str",
+     "'1'"
+    ],
+    "numkr": [
+     "str",
+     "'1'"
+    ],
+    "stbla": [
+     "str",
+     "'1'"
+    ],
+    "xausg": [
+     "str",
+     "'1'"
+    ],
+    "xdtch": [
+     "str",
+     "'1'"
+    ],
+    "xgsub": [
+     "str",
+     "'1'"
+    ],
+    "xkoaa": [
+     "str",
+     "'1'"
+    ],
+    "xkoad": [
+     "str",
+     "'1'"
+    ],
+    "xkoak": [
+     "str",
+     "'1'"
+    ],
+    "xkoam": [
+     "str",
+     "'1'"
+    ],
+    "xkoas": [
+     "str",
+     "'1'"
+    ],
+    "xmges": [
+     "str",
+     "'1'"
+    ],
+    "xmref": [
+     "str",
+     "'1'"
+    ],
+    "xnetb": [
+     "str",
+     "'1'"
+    ],
+    "xnmrl": [
+     "str",
+     "'1'"
+    ],
+    "xrvup": [
+     "str",
+     "'1'"
+    ]
+   },
+   {
+    "blart": [
+     "str",
+     "'2'"
+    ],
+    "blkls": [
+     "NoneType",
+     "None"
+    ],
+    "brgru": [
+     "NoneType",
+     "None"
+    ],
+    "koars": [
+     "NoneType",
+     "None"
+    ],
+    "ltext": [
+     "NoneType",
+     "None"
+    ],
+    "numkr": [
+     "NoneType",
+     "None"
+    ],
+    "stbla": [
+     "NoneType",
+     "None"
+    ],
+    "xausg": [
+     "NoneType",
+     "None"
+    ],
+    "xdtch": [
+     "NoneType",
+     "None"
+    ],
+    "xgsub": [
+     "NoneType",
+     "None"
+    ],
+    "xkoaa": [
+     "NoneType",
+     "None"
+    ],
+    "xkoad": [
+     "NoneType",
+     "None"
+    ],
+    "xkoak": [
+     "NoneType",
+     "None"
+    ],
+    "xkoam": [
+     "NoneType",
+     "None"
+    ],
+    "xkoas": [
+     "NoneType",
+     "None"
+    ],
+    "xmges": [
+     "NoneType",
+     "None"
+    ],
+    "xmref": [
+     "NoneType",
+     "None"
+    ],
+    "xnetb": [
+     "NoneType",
+     "None"
+    ],
+    "xnmrl": [
+     "NoneType",
+     "None"
+    ],
+    "xrvup": [
+     "NoneType",
+     "None"
+    ]
+   },
+   {
+    "blart": [
+     "str",
+     "'3'"
+    ],
+    "blkls": [
+     "str",
+     "'3'"
+    ],
+    "brgru": [
+     "str",
+     "'3'"
+    ],
+    "koars": [
+     "str",
+     "'3'"
+    ],
+    "ltext": [
+     "str",
+     "'3'"
+    ],
+    "numkr": [
+     "str",
+     "'3'"
+    ],
+    "stbla": [
+     "str",
+     "'3'"
+    ],
+    "xausg": [
+     "str",
+     "'3'"
+    ],
+    "xdtch": [
+     "str",
+     "'3'"
+    ],
+    "xgsub": [
+     "str",
+     "'3'"
+    ],
+    "xkoaa": [
+     "str",
+     "'3'"
+    ],
+    "xkoad": [
+     "str",
+     "'3'"
+    ],
+    "xkoak": [
+     "str",
+     "'3'"
+    ],
+    "xkoam": [
+     "str",
+     "'3'"
+    ],
+    "xkoas": [
+     "str",
+     "'3'"
+    ],
+    "xmges": [
+     "str",
+     "'3'"
+    ],
+    "xmref": [
+     "str",
+     "'3'"
+    ],
+    "xnetb": [
+     "str",
+     "'3'"
+    ],
+    "xnmrl": [
+     "str",
+     "'3'"
+    ],
+    "xrvup": [
+     "str",
+     "'3'"
+    ]
+   }
+  ]
+ },
  "T007aLoader|dia_mes|bd_caida": {
   "error": "RuntimeError: database unavailable"
  },

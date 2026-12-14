@@ -100,7 +100,7 @@ DATE_COLUMNS = ("erdat", "plfaz", "plsez")
 # Claves: nunca vacías, para que la carga no falle por la validación
 KEY_COLUMNS = {
     "kunnr", "lifnr", "bukrs", "anln1", "anln2", "pspid", "ktopl", "saknr",
-    "kalsm", "mwskz", "land1", "witht", "wt_withcd",
+    "kalsm", "mwskz", "land1", "witht", "wt_withcd", "blart",
 }
 
 

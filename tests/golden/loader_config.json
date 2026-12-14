@@ -733,6 +733,119 @@
    "txt50"
   ]
  },
+ "T003Loader": {
+  "CONFLICT_KEY": [
+   "blart"
+  ],
+  "DATES_AS_DATE": false,
+  "DATE_COLUMNS": [],
+  "DATE_DAYFIRST": false,
+  "MAX_LENGTHS": [
+   [
+    "blart",
+    2
+   ],
+   [
+    "ltext",
+    20
+   ],
+   [
+    "numkr",
+    2
+   ],
+   [
+    "koars",
+    5
+   ],
+   [
+    "stbla",
+    2
+   ],
+   [
+    "xnetb",
+    1
+   ],
+   [
+    "xrvup",
+    1
+   ],
+   [
+    "xgsub",
+    1
+   ],
+   [
+    "xmges",
+    1
+   ],
+   [
+    "brgru",
+    4
+   ],
+   [
+    "xmref",
+    1
+   ],
+   [
+    "xkoaa",
+    1
+   ],
+   [
+    "xkoad",
+    1
+   ],
+   [
+    "xkoak",
+    1
+   ],
+   [
+    "xkoam",
+    1
+   ],
+   [
+    "xkoas",
+    1
+   ],
+   [
+    "xnmrl",
+    1
+   ],
+   [
+    "xausg",
+    1
+   ],
+   [
+    "xdtch",
+    1
+   ],
+   [
+    "blkls",
+    1
+   ]
+  ],
+  "TABLE_NAME": "t003",
+  "UPSERT_COLUMNS": [
+   "blart",
+   "ltext",
+   "numkr",
+   "koars",
+   "stbla",
+   "xnetb",
+   "xrvup",
+   "xgsub",
+   "xmges",
+   "brgru",
+   "xmref",
+   "xkoaa",
+   "xkoad",
+   "xkoak",
+   "xkoam",
+   "xkoas",
+   "xnmrl",
+   "xausg",
+   "xdtch",
+   "blkls"
+  ]
+ },
  "T007aLoader": {
   "CONFLICT_KEY": [
    "kalsm",
