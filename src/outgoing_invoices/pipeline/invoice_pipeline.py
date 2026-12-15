@@ -17,6 +17,7 @@ from export.kodak_values import money
 from export.kodak_xml_builder import KodakXmlBuilder
 from extraction.invoice_extractor import InvoiceExtractor
 from extraction.model import ExtractedInvoice
+from pipeline.published_names import KeepNames, PublishedNamer
 from workbook.workbook_segmenter import WorkbookSegmenter
 
 LOGGER = logging.getLogger("invoice_excel.pipeline")
@@ -46,6 +47,7 @@ class InvoicePipeline:
         segmenter: WorkbookSegmenter | None = None,
         extractor: InvoiceExtractor | None = None,
         xml_builder: KodakXmlBuilder | None = None,
+        namer: PublishedNamer | None = None,
     ) -> None:
         """
         Args:
@@ -53,11 +55,13 @@ class InvoicePipeline:
             segmenter (WorkbookSegmenter | None): Splits the workbook into invoices.
             extractor (InvoiceExtractor | None): Extracts each invoice.
             xml_builder (KodakXmlBuilder | None): Builds the Kodak import XML.
+            namer (PublishedNamer | None): Names of the published invoices (default: unchanged).
         """
         self._output_folder = output_folder
         self._segmenter = segmenter or WorkbookSegmenter()
         self._extractor = extractor or InvoiceExtractor()
         self._xml_builder = xml_builder or KodakXmlBuilder()
+        self._namer = namer or KeepNames()
 
     def process(self, source: Path, attachment: Path | None = None) -> list[PublishedInvoice]:
         """
@@ -78,10 +82,14 @@ class InvoicePipeline:
         staging = self._output_folder / self.STAGING_FOLDER / f"{source.stem}_{uuid.uuid4().hex[:8]}"
         try:
             prepared = []
-            for document in self._segmenter.segment(source, staging):
-                invoice = self._extractor.extract(document.path, document.sheet_name)
-                xml = self._xml_builder.build(invoice, document.path.name, document.path.stem, attachment)
-                prepared.append((document.path, xml, invoice))
+            documents = self._segmenter.segment(source, staging)
+            names = self._namer.names([document.path for document in documents])
+            for document, name in zip(documents, names):
+                # El nombre publicado (Excel, XML, lote y OriginalFilename) se fija antes de generar el XML
+                path = document.path.rename(document.path.with_name(name)) if name != document.path.name else document.path
+                invoice = self._extractor.extract(path, document.sheet_name)
+                xml = self._xml_builder.build(invoice, path.name, path.stem, attachment)
+                prepared.append((path, xml, invoice))
 
             self._check_free_names([path for path, _, _ in prepared])
             return [self._publish(path, xml, invoice) for path, xml, invoice in prepared]
