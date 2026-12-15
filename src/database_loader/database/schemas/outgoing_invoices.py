@@ -23,6 +23,20 @@ class OutgoingInvoicesSchema:
     # Estados: Kodak inserta PENDIENTE y marca SUSTITUIDA; OK / KO / EN_PROCESO los pone la carga en SAP
     STATUSES = ("PENDIENTE", "EN_PROCESO", "OK", "KO", "SUSTITUIDA")
 
+    # Estados del envío por correo al cliente (los gestiona el invoice_sender, independientes de la carga en SAP):
+    # PENDIENTE (por procesar), ENVIADO, NO_APLICA (sin correo: se genera el PDF pero no se envía) y ERROR
+    SEND_STATUSES = ("PENDIENTE", "ENVIADO", "NO_APLICA", "ERROR")
+
+    # Columnas del envío por correo (nombre, tipo SQL) añadidas también a las tablas ya existentes
+    SEND_COLUMNS = (
+        ("estado_envio", "VARCHAR(20) NOT NULL DEFAULT 'PENDIENTE'"),
+        ("fecha_envio", "TIMESTAMP"),
+        ("mensaje_envio", "VARCHAR(1000)"),
+        ("ruta_pdf", "VARCHAR(500)"),
+        # Intentos de envío realizados (al llegar al máximo configurado, la factura pasa a ERROR)
+        ("intentos_envio", "INTEGER NOT NULL DEFAULT 0"),
+    )
+
     # Columnas jsonb con las tablas del documento de Kodak (todas deben ser arrays)
     JSON_ARRAY_COLUMNS = ("lineas", "impuestos", "items", "detalle_irpf")
 
@@ -32,6 +46,9 @@ class OutgoingInvoicesSchema:
         ("autofactura", "auto_factura"),
         ("cuenta", "codigo_cliente"),
     )
+
+    # Columnas ampliadas a TEXT en tablas ya existentes (factoring: texto legal de cesión, de cientos de caracteres)
+    WIDENED_TEXT_COLUMNS = ("factoring",)
 
     # Columnas eliminadas de tablas creadas con definiciones anteriores
     # (base_imponible_irpf / irpf_detail: DetalleIRPF se guarda completo en detalle_irpf)
@@ -50,8 +67,11 @@ class OutgoingInvoicesSchema:
             self._drop_removed_columns(),
             self._rename_columns_to_kodak_fields(),
             self._add_missing_json_columns(),
+            self._add_missing_send_columns(),
+            self._widen_text_columns(),
             self._create_document_index(),
             self._create_pending_index(),
+            self._create_pending_to_send_index(),
         )
 
     def _create_table(self) -> str:
@@ -64,6 +84,7 @@ class OutgoingInvoicesSchema:
             f"CONSTRAINT ck_facturas_emitidas_{column}_array CHECK (jsonb_typeof({column}) = 'array')"
             for column in self.JSON_ARRAY_COLUMNS
         )
+        send_columns = ",\n            ".join(f"{name:<21} {definition}" for name, definition in self.SEND_COLUMNS)
         # Cada columna de datos se llama como su campo de la clase EMITIDAS de Kodak, en snake_case
         return f"""
         CREATE TABLE IF NOT EXISTS {self.TABLE} (
@@ -99,7 +120,7 @@ class OutgoingInvoicesSchema:
             condicion_pago        VARCHAR(50),
             vencimiento           VARCHAR(50),
             iban                  VARCHAR(34),
-            factoring             VARCHAR(50),
+            factoring             TEXT,
             estado                VARCHAR(20)   NOT NULL DEFAULT 'PENDIENTE',
             fecha_estado          TIMESTAMP     NOT NULL DEFAULT now(),
             mensaje_estado        VARCHAR(1000),
@@ -107,9 +128,11 @@ class OutgoingInvoicesSchema:
             impuestos             JSONB         NOT NULL DEFAULT '[]'::jsonb,
             items                 JSONB         NOT NULL DEFAULT '[]'::jsonb,
             detalle_irpf          JSONB         NOT NULL DEFAULT '[]'::jsonb,
+            {send_columns},
             CONSTRAINT uq_facturas_emitidas_documento_version UNIQUE (documento_id, version),
             {array_checks},
-            CONSTRAINT ck_facturas_emitidas_estado CHECK (estado IN ({statuses}))
+            CONSTRAINT ck_facturas_emitidas_estado CHECK (estado IN ({statuses})),
+            {self._send_status_check()}
         );
         """
 
@@ -165,6 +188,63 @@ class OutgoingInvoicesSchema:
         return f"""
         CREATE INDEX IF NOT EXISTS ix_facturas_emitidas_pendientes
             ON {self.TABLE} (id) WHERE estado = 'PENDIENTE';
+        """
+
+    def _send_status_check(self) -> str:
+        """
+        Returns:
+            str: CHECK constraint of the send status.
+        """
+        statuses = ", ".join(f"'{status}'" for status in self.SEND_STATUSES)
+        return f"CONSTRAINT ck_facturas_emitidas_estado_envio CHECK (estado_envio IN ({statuses}))"
+
+    def _add_missing_send_columns(self) -> str:
+        """
+        Returns:
+            str: Migration that adds the SEND_COLUMNS (and the send status check) missing in an existing table.
+        """
+        schema = self.TABLE.split(".")[0]
+        additions = "\n".join(
+            f"            ALTER TABLE {self.TABLE} ADD COLUMN IF NOT EXISTS {name} {definition};"
+            for name, definition in self.SEND_COLUMNS
+        )
+        statuses_present = " ".join(f"AND check_clause LIKE '%''{status}''%'" for status in self.SEND_STATUSES)
+        # Idempotente; las filas existentes quedan con estado_envio = PENDIENTE (se procesarían).
+        # La restricción se rehace solo si le falta algún estado de SEND_STATUSES (p. ej. NO_APLICA)
+        return f"""
+        DO $migracion$
+        BEGIN
+{additions}
+            IF NOT EXISTS (SELECT 1 FROM information_schema.check_constraints
+                            WHERE constraint_schema = '{schema}'
+                                AND constraint_name = 'ck_facturas_emitidas_estado_envio'
+                                {statuses_present}) THEN
+                ALTER TABLE {self.TABLE} DROP CONSTRAINT IF EXISTS ck_facturas_emitidas_estado_envio;
+                ALTER TABLE {self.TABLE} ADD {self._send_status_check()};
+            END IF;
+        END
+        $migracion$;
+        """
+
+    def _widen_text_columns(self) -> str:
+        """
+        Returns:
+            str: Migration that turns the WIDENED_TEXT_COLUMNS into TEXT (no data is lost or rewritten).
+        """
+        alters = ", ".join(f"ALTER COLUMN {column} TYPE TEXT" for column in self.WIDENED_TEXT_COLUMNS)
+        # Idempotente: de VARCHAR a TEXT no reescribe la tabla y sobre TEXT no hace nada
+        return f"""
+        ALTER TABLE {self.TABLE} {alters};
+        """
+
+    def _create_pending_to_send_index(self) -> str:
+        """
+        Returns:
+            str: Partial index used by the invoice sender to read the invoices pending to be e-mailed.
+        """
+        return f"""
+        CREATE INDEX IF NOT EXISTS ix_facturas_emitidas_pendientes_envio
+            ON {self.TABLE} (id) WHERE estado_envio = 'PENDIENTE';
         """
 
     def _add_missing_json_columns(self) -> str:
