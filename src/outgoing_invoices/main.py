@@ -14,6 +14,7 @@ from pipeline.folder_quiet_waiter import FolderQuietWaiter
 from pipeline.folder_watcher import FolderWatcher
 from pipeline.incoming_invoice_processor import IncomingInvoiceProcessor
 from pipeline.invoice_pipeline import InvoicePipeline
+from pipeline.published_names import TimestampSuffixNamer
 from pipeline.submission_processor import SubmissionFolderProcessor
 
 
@@ -23,7 +24,9 @@ def main() -> None:
     logger = InvoiceExcelLogger.get_logger("main")
     settings = load_settings()
 
-    pipeline = InvoicePipeline(settings.kodak_import_folder)
+    # Sufijo de fecha y hora en cada factura publicada: nombre único que la enlaza con
+    # su fila de facturas_emitidas y con sus ficheros en PENDING_TO_SEND
+    pipeline = InvoicePipeline(settings.kodak_import_folder, namer=TimestampSuffixNamer())
     # Excel sueltos en la carpeta de entrada, o subcarpetas con un Excel y su PDF adjunto
     handlers = [
         IncomingInvoiceProcessor(settings.excel_input_folder, pipeline),

@@ -1,5 +1,6 @@
 """Tests of the full processing of incoming workbooks."""
 
+from datetime import datetime
 from pathlib import Path
 from xml.etree import ElementTree
 
@@ -11,6 +12,7 @@ from invoice_workbooks import build_single_invoice, build_three_invoices
 from pipeline.file_moves import move_to_folder, unique_destination
 from pipeline.incoming_invoice_processor import IncomingInvoiceProcessor
 from pipeline.invoice_pipeline import InvoicePipeline
+from pipeline.published_names import TimestampSuffixNamer
 from workbook.workbook_segmenter import NoInvoiceSheetError
 
 TC = f"{{{NAMESPACE}}}"
@@ -56,6 +58,49 @@ def test_pipeline_publishes_each_invoice_with_its_xml(tmp_path):
     # El original no se toca y la carpeta de trabajo queda vacía
     assert source.read_bytes() == original
     assert list((tmp_path / "kodak" / ".staging").iterdir()) == []
+
+
+def test_timestamp_suffix_namer():
+    namer = TimestampSuffixNamer(clock=lambda: datetime(2026, 12, 15, 10, 15, 30))
+    paths = [Path("FACTURA-IMAGEN_1.xlsx"), Path("FACTURA-IMAGEN_3.xlsx")]
+    # Todas las facturas de un mismo Excel comparten el sufijo
+    assert namer.names(paths) == ["FACTURA-IMAGEN_1_20261215_101530.xlsx", "FACTURA-IMAGEN_3_20261215_101530.xlsx"]
+
+
+def test_pipeline_publishes_with_unique_names(tmp_path):
+    source = build_three_invoices(tmp_path / "FACTURA-IMAGEN.xlsx")
+    namer = TimestampSuffixNamer(clock=lambda: datetime(2026, 12, 15, 10, 15, 30))
+
+    published = InvoicePipeline(tmp_path / "kodak", namer=namer).process(source)
+
+    assert names(tmp_path / "kodak") == [
+        "FACTURA-IMAGEN_1_20261215_101530.xlsx", "FACTURA-IMAGEN_1_20261215_101530.xml",
+        "FACTURA-IMAGEN_3_20261215_101530.xlsx", "FACTURA-IMAGEN_3_20261215_101530.xml",
+    ]
+    # El XML usa el nombre único: Excel de la página, nombre del lote y OriginalFilename
+    root = ElementTree.parse(published[1].xml).getroot()
+    assert root.find(f"{TC}Batch/{TC}Document/{TC}Page").get("fileName") == "FACTURA-IMAGEN_3_20261215_101530.xlsx"
+    assert root.find(f"{TC}Batch").get("name") == "FACTURA-IMAGEN_3_20261215_101530"
+    values = {v.get("fieldName"): v.get("value") for v in root.iter(f"{TC}FieldValue")}
+    assert values["OriginalFilename"] == "FACTURA-IMAGEN_3_20261215_101530"
+    # Mismos datos extraídos que sin sufijo
+    assert published[1].invoice.client.value == "MOEVE PRO SERVICES SAU"
+    assert list((tmp_path / "kodak" / ".staging").iterdir()) == []
+
+
+def test_same_workbook_processed_twice_gets_different_names(tmp_path):
+    moments = iter([datetime(2026, 12, 15, 10, 15, 30), datetime(2026, 12, 15, 10, 16, 2)])
+    pipeline = InvoicePipeline(tmp_path / "kodak", namer=TimestampSuffixNamer(clock=lambda: next(moments)))
+
+    # Dos Excel distintos con el mismo nombre (p.ej. el mismo fichero enviado dos meses seguidos)
+    for folder in ("a", "b"):
+        (tmp_path / folder).mkdir()
+        pipeline.process(build_single_invoice(tmp_path / folder / "RETOCADO.xlsx"))
+
+    assert names(tmp_path / "kodak") == [
+        "RETOCADO_20261215_101530.xlsx", "RETOCADO_20261215_101530.xml",
+        "RETOCADO_20261215_101602.xlsx", "RETOCADO_20261215_101602.xml",
+    ]
 
 
 def test_pipeline_publishes_nothing_when_a_name_is_taken(tmp_path):
